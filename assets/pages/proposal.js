@@ -18,10 +18,16 @@ const composite = dims => {
 const band = c => c >= 3.6 ? 'AAA' : c >= 3.2 ? 'AA' : c >= 2.7 ? 'A' : c >= 2.2 ? 'BBB' : c >= 1.7 ? 'BB' : c >= 1.2 ? 'B' : 'C';
 const target = composite(TARGET);
 const net = basket.yieldPct - MGMT_FEE;
+// Guarded launch: only the two fully rated holdings plus Treasury bills.
+const LAUNCH = { Huma: 0.2, Tori: 0.2 };
+const apyOf = n => d.protocols.find(p => p.name.startsWith(n)).apy30;
+const launchGross = Object.entries(LAUNCH).reduce((s, [n, w]) => s + w * apyOf(n), 0)
+  + (1 - Object.values(LAUNCH).reduce((a, b) => a + b, 0)) * tb;
+const launchNet = launchGross - MGMT_FEE;
 
 kpis($('pKpis'), [
   ['Target score', `${target.toFixed(2)} / 4`, `${band(target)} band; Huma scores ${R.reports.huma.composite.toFixed(2)}`],
-  ['Expected yield after fees', pct(net, 2), `${pp(net - tb)} over Treasury bills`],
+  ['Yield after fees, at launch', pct(launchNet, 2), `20% Huma, 20% Tori, 60% T-bills; full basket ${pct(net, 2)}`],
   ['First-loss buffer', `${BUFFER}%`, "of deposits, held by the manager; Tori's is 0.09%"],
   ['Same-day liquidity', '≥10%', 'held in Treasury bills, checked on-chain'],
 ]);
@@ -52,7 +58,7 @@ const WHY = {
   D2: 'One key reports holding values. Rises are limited to 20% a year, but there is no independent second price and no stressed value.',
   D3: 'USDC sent to a holding goes to the issuer; nothing on-chain proves the vault still owns the position.',
   D4: 'Money in and out is provable from events; holding values rest on the value feed’s word.',
-  D5: 'The manager’s stake is locked forever but shares losses pro rata. The first-loss buffer is not yet in the code.',
+  D5: 'The 2% first-loss buffer is now in the prototype code: losses hit the manager’s capital first. It is not deployed, so it is not proven yet.',
   D6: 'A 10% reserve floor, a withdrawal queue paid before new investments, and a minimum-payout guard. Exit times of most holdings are unknown.',
   D7: `${basket.holdings.length} issuers, the largest at ${pct(basket.largest * 100, 0)}, and ${pct(bShare * 100, 0)} of the vault in B-grade holdings.`,
   D8: 'The contract refuses deposits and withdrawals when values are out of date.',
@@ -103,7 +109,8 @@ const terms = [
   ['Basket yield (30-day)', pct(basket.yieldPct, 2)],
   ['Management fee', `${MGMT_FEE.toFixed(2)}% a year`],
   ['Performance fee', 'None'],
-  ['Expected yield to depositors', `${pct(net, 2)} a year, before gas costs`],
+  ['Expected yield to depositors at launch', `${pct(launchNet, 2)} a year, before gas costs and any losses`],
+  ['Expected yield once the full basket is allowed', `${pct(net, 2)} a year, before gas costs and any losses`],
   ['Treasury bill, 3-month', pct(tb, 2)],
   ['Deposits and withdrawals', 'Daily; up to 10% of the vault paid the same day, the rest as holdings allow'],
   ['Deposit cap at launch', '$5M'],

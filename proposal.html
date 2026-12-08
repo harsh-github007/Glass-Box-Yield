@@ -42,7 +42,7 @@
   <div>
     <h2>How it is built</h2>
     <ol class="steps">
-      <li><div><h3>Vault contract</h3><p>A standard tokenised vault (ERC-4626): deposit USDC, receive gbUSD at the current value per share.</p></div></li>
+      <li><div><h3>Vault contract</h3><p>A tokenised vault on Solana, with gbUSD as an SPL token and the same deposit and redeem logic as the ERC-4626 standard: deposit USDC, receive gbUSD at the current value per share.</p></div></li>
       <li><div><h3>Mandate module</h3><p>An on-chain list of allowed tokens and venues with a cap on each. Any trade outside it fails. Changes wait 7 days in a public timelock.</p></div></li>
       <li><div><h3>Value and risk feed</h3><p>Prices every holding from on-chain sources or signed attestations, once an hour, and publishes value per share, 30-day volatility and drawdown.</p></div></li>
       <li><div><h3>Liquidity sleeve</h3><p>At least 10% in a tokenised Treasury-bill fund, so withdrawals up to that size are paid the same day.</p></div></li>
@@ -123,7 +123,7 @@
     <li><div><h3>Draft and review</h3><p>Publish this design and the mandate as code. Ask the rater and issuers for comment.</p></div></li>
     <li><div><h3>Test network</h3><p>Run the vault, value feed and risk guardian on a test network for 60 days, with the dashboard live.</p></div></li>
     <li><div><h3>Two independent audits</h3><p>Smart-contract audits of the vault, mandate and guardian. Publish both reports and every fix.</p></div></li>
-    <li><div><h3>Guarded launch</h3><p>Open with a $5M deposit cap and only the two fully rated holdings plus the Treasury-bill sleeve.</p></div></li>
+    <li><div><h3>Guarded launch</h3><p>Open with a $5M deposit cap and only the two fully rated holdings plus the Treasury-bill sleeve. At the published rates, 20% each in Huma and Tori and 60% in Treasury bills would yield about 6.2% before the fee and 5.7% after it, well below the full basket's 9.7%.</p></div></li>
     <li><div><h3>Request a full rating</h3><p>Ask for a full transparency rating of the vault's own dashboard, and publish the result whatever it is.</p></div></li>
     <li><div><h3>Widen the basket</h3><p>Add indicative-grade holdings at half weight only after the vault itself earns a full rating of A or better.</p></div></li>
   </ol>

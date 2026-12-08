@@ -3,7 +3,7 @@
   "private": true,
   "license": "MIT",
   "scripts": {
-    "test": "anchor build -- --features short-timelock && anchor test --skip-build"
+    "test": "anchor build -- --features short-timelock,any-mint && anchor test --skip-build"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.31.1",
@@ -12,6 +12,7 @@
   "devDependencies": {
     "@types/chai": "^4.3.0",
     "@types/mocha": "^10.0.0",
+    "@types/node": "^12.20.55",
     "chai": "^4.3.4",
     "mocha": "^10.0.0",
     "ts-mocha": "^10.0.0",

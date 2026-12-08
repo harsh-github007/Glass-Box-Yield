@@ -16,6 +16,8 @@ no-entrypoint = []
 no-idl = []
 no-log-ix-name = []
 short-timelock = []
+any-mint = []
+devnet = []
 idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
 
 [dependencies]
