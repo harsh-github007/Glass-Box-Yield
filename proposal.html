@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protocol proposal | Glass Box Yield</title>
+<meta name="description" content="A proposal for the Glass Box Vault: an on-chain dollar yield protocol designed to close every gap found in the full transparency reports.">
+<meta property="og:title" content="Protocol proposal | Glass Box Yield">
+<meta property="og:description" content="A proposal for the Glass Box Vault: an on-chain dollar yield protocol designed to close every gap found in the full transparency reports.">
+<meta property="og:image" content="https://harsh-github007.github.io/Glass-Box-Yield/assets/og.png">
+<meta name="theme-color" content="#7B1E34">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' fill='white' stroke='%237B1E34' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/site.css?v=20261208">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark">G</span><b>Glass Box Yield</b><span>Harsh Raj · Independent research</span></a>
+    <nav class="nav" aria-label="Pages"><a href="index.html">Overview</a><a href="ratings.html">Ratings</a><a href="reports.html">Reports</a><a href="instrument.html">The basket</a><a href="proposal.html" aria-current="page">Protocol proposal</a><a href="guide.html">Investment guide</a><a href="method.html">Method</a></nav>
+  </div>
+</header>
+<div class="notice"><div class="wrap">Research and education only, not investment advice. Disclosure grades measure what a dashboard shows, not whether a protocol is safe.</div></div>
+<main>
+<section class="page-head"><div class="wrap">
+  <p class="kicker">Proposal · Draft for discussion</p>
+  <h1>A better protocol: the Glass Box Vault</h1>
+  <p class="deck">The basket shows how to pick products by what they disclose. This proposal goes one step further: a vault token, gbUSD, that holds the basket and is built so that every check in the rating can be passed from day one.</p>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <dl class="kpis" id="pKpis"></dl>
+  <p class="source">Target scores are the author's design goals, not a rating. Only the rater can grade a live dashboard.</p>
+</div></section>
+
+<section class="section"><div class="wrap grid2">
+  <div>
+    <h2>The proposal in one minute</h2>
+    <p class="sub">Depositors put in USDC and receive gbUSD, a token whose value grows with the vault's yield. The vault holds the Glass Box Dollar Basket and a Treasury-bill sleeve.</p>
+    <p class="sub">What makes it different is not the strategy but the rules around it. The investment mandate is written into the contract, every key and limit is published, and the dashboard shows the things the rated products leave out: named counterparties, a liquidity ladder, matured-loan outcomes and a first-loss buffer.</p>
+    <div class="callout"><h3>The honest limit</h3><p>A vault can only see as far as its holdings. Huma does not name the borrowers behind 81% of its reserves, so a vault holding Huma cannot either. The proposal flags any holding with unnamed counterparties from day one and, after a one-year grace period for issuers to publish them, caps it at 5%. Today that rule would cut both fully rated holdings, which is the point: it puts pressure where the gaps are.</p></div>
+  </div>
+  <div>
+    <h2>How it is built</h2>
+    <ol class="steps">
+      <li><div><h3>Vault contract</h3><p>A standard tokenised vault (ERC-4626): deposit USDC, receive gbUSD at the current value per share.</p></div></li>
+      <li><div><h3>Mandate module</h3><p>An on-chain list of allowed tokens and venues with a cap on each. Any trade outside it fails. Changes wait 7 days in a public timelock.</p></div></li>
+      <li><div><h3>Value and risk feed</h3><p>Prices every holding from on-chain sources or signed attestations, once an hour, and publishes value per share, 30-day volatility and drawdown.</p></div></li>
+      <li><div><h3>Liquidity sleeve</h3><p>At least 10% in a tokenised Treasury-bill fund, so withdrawals up to that size are paid the same day.</p></div></li>
+      <li><div><h3>Risk guardian</h3><p>Runs the basket's exit rules automatically: a downgrade, a run on deposits or a price slip triggers a sale or a pause on new deposits.</p></div></li>
+      <li><div><h3>Public dashboard</h3><p>A Proof of Solvency page built around the 24 rating checks, with every figure linked to its on-chain source.</p></div></li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <h2>Every gap in the reports, and the fix</h2>
+  <p class="sub">Each row is a gap the rater found in Huma's or Tori's dashboard, and the rule the vault adopts so the same gap cannot appear.</p>
+  <div class="table-wrap"><table id="fixTable">
+    <thead><tr><th>Gap found</th><th>Seen in</th><th>Vault rule</th><th>Dimension</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="section" id="self-rating"><div class="wrap">
+  <h2>How the prototype rates today</h2>
+  <p class="sub">The vault contract now exists as a prototype (Solana, not yet deployed or audited). Scored with the rater's nine dimensions and weights, it lands well short of its target. This is the author's own reading of the published method, not a rating by the rater.</p>
+  <dl class="kpis" id="selfKpis"></dl>
+  <div class="table-wrap"><table id="selfTable">
+    <thead><tr><th>Dimension</th><th class="num">Weight</th><th class="num">Huma</th><th class="num">Tori</th><th class="num">gbUSD today</th><th class="num">Target</th><th>Why it scores that today</th></tr></thead>
+    <tbody></tbody><tfoot></tfoot></table></div>
+  <p class="source" id="selfNote"></p>
+</div></section>
+
+<section class="section"><div class="wrap grid2">
+  <div>
+    <h2>What could go wrong, in numbers</h2>
+    <p class="sub">Loss to value per share for the Core basket under simple stress cases. Recovery rates are assumptions for illustration, not forecasts.</p>
+    <div class="table-wrap"><table id="stressTable">
+      <thead><tr><th>Case</th><th class="num">Hit to value</th></tr></thead><tbody></tbody></table></div>
+    <p class="source" id="stressNote"></p>
+  </div>
+  <div>
+    <h2>The path from BBB to AA</h2>
+    <div class="table-wrap"><table id="pathTable">
+      <thead><tr><th>Fix</th><th>Moves</th><th class="num">Score after</th></tr></thead><tbody></tbody></table></div>
+    <p class="source">AAA would also need the holdings themselves to disclose more, which a vault cannot force.</p>
+  </div>
+</div></section>
+
+<section class="section"><div class="wrap grid2">
+  <div>
+    <h2>Target scores by dimension</h2>
+    <p class="sub">Against the two full ratings. The vault's figures are design targets.</p>
+    <div class="legend"><span><i style="background:var(--wine)"></i>Glass Box Vault (target)</span><span><i style="background:var(--slate)"></i>Prototype today</span><span><i style="background:var(--steel)"></i>Huma PST</span><span><i style="background:var(--sand)"></i>Tori trUSD</span></div>
+    <div class="chart" style="height:380px"><canvas id="dimChart"></canvas></div>
+    <p class="source" id="dimNote"></p>
+  </div>
+  <div>
+    <h2>Fees and expected yield</h2>
+    <dl class="terms" id="feeTerms"></dl>
+    <div class="callout"><h3>Why a first-loss buffer</h3><p>Tori's reserve fund is 0.09% of supply. The vault's manager would hold 2% of deposits in a junior share that takes losses before depositors do, so the people setting the rules lose first if they get them wrong.</p></div>
+  </div>
+</div></section>
+
+<section class="section" id="cost"><div class="wrap grid2">
+  <div>
+    <h2>What it would cost to build</h2>
+    <p class="sub">First-year budget for the roadmap below, in US dollars. Audit prices are published 2026 market ranges; the other lines are the author's estimates and will vary with team and country.</p>
+    <div class="table-wrap"><table id="costTable">
+      <thead><tr><th>Item</th><th class="num">Low</th><th class="num">High</th><th>Basis</th></tr></thead>
+      <tbody></tbody><tfoot></tfoot></table></div>
+    <p class="source">Audit ranges: Sherlock, "Smart Contract Audit Pricing: A Market Reference for 2026"; Spark, "Smart Contract Audit Costs Compared by Firm and Scope" (standard ERC-4626 vault: $15K to $50K mid-tier, $50K to $150K+ top-tier).</p>
+  </div>
+  <div>
+    <h2>Does the fee pay for it?</h2>
+    <p class="sub">The vault earns its 0.50% management fee on deposits. These figures show how much it would need to hold to cover running costs.</p>
+    <dl class="kpis" id="breakEven" style="grid-template-columns:1fr 1fr"></dl>
+    <div class="callout"><h3>What this means</h3><p id="costNote"></p></div>
+  </div>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <h2>Roadmap</h2>
+  <ol class="steps" style="margin-top:14px">
+    <li><div><h3>Draft and review</h3><p>Publish this design and the mandate as code. Ask the rater and issuers for comment.</p></div></li>
+    <li><div><h3>Test network</h3><p>Run the vault, value feed and risk guardian on a test network for 60 days, with the dashboard live.</p></div></li>
+    <li><div><h3>Two independent audits</h3><p>Smart-contract audits of the vault, mandate and guardian. Publish both reports and every fix.</p></div></li>
+    <li><div><h3>Guarded launch</h3><p>Open with a $5M deposit cap and only the two fully rated holdings plus the Treasury-bill sleeve.</p></div></li>
+    <li><div><h3>Request a full rating</h3><p>Ask for a full transparency rating of the vault's own dashboard, and publish the result whatever it is.</p></div></li>
+    <li><div><h3>Widen the basket</h3><p>Add indicative-grade holdings at half weight only after the vault itself earns a full rating of A or better.</p></div></li>
+  </ol>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="callout warn"><h3>What this proposal is not</h3><p>It is a design study, not a live protocol, a token sale or an offer. A prototype contract has been written and tested locally, but it is not deployed, not audited and not rated. All scores on this page are the author's own estimates.</p></div>
+</div></section>
+
+</main>
+<footer class="foot"><div class="wrap">
+  <span><b>Harsh Raj</b> · Glass Box Yield</span>
+  <span>Ratings: Protocol Transparency Ratings by RockawayX, published on Accountable. Data as of <span data-asof>8 Dec 2026</span>.</span>
+  <a href="https://github.com/harsh-github007/Glass-Box-Yield">Source on GitHub</a>
+</div></footer>
+<script src="assets/vendor/chart.umd.js"></script>
+<script type="module" src="assets/pages/proposal.js?v=20261208"></script>
+</body>
+</html>

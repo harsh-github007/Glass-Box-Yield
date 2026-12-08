@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Method | Glass Box Yield</title>
+<meta name="description" content="Sources, formulas and limits behind the Glass Box Dollar Basket.">
+<meta property="og:title" content="Method | Glass Box Yield">
+<meta property="og:description" content="Sources, formulas and limits behind the Glass Box Dollar Basket.">
+<meta property="og:image" content="https://harsh-github007.github.io/Glass-Box-Yield/assets/og.png">
+<meta name="theme-color" content="#7B1E34">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' fill='white' stroke='%237B1E34' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/site.css?v=20261208">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark">G</span><b>Glass Box Yield</b><span>Harsh Raj · Independent research</span></a>
+    <nav class="nav" aria-label="Pages"><a href="index.html">Overview</a><a href="ratings.html">Ratings</a><a href="reports.html">Reports</a><a href="instrument.html">The basket</a><a href="proposal.html">Protocol proposal</a><a href="guide.html">Investment guide</a><a href="method.html" aria-current="page">Method</a></nav>
+  </div>
+</header>
+<div class="notice"><div class="wrap">Research and education only, not investment advice. Disclosure grades measure what a dashboard shows, not whether a protocol is safe.</div></div>
+<main>
+<section class="page-head"><div class="wrap">
+  <p class="kicker">Method and sources</p>
+  <h1>How the numbers are made</h1>
+  <p class="deck">Every input, every formula and what each one cannot tell you.</p>
+</div></section>
+
+<section class="section"><div class="wrap grid3">
+  <div><h3>Ratings</h3><p class="sub">Protocol Transparency Ratings, developed by RockawayX and published on Accountable. 24 checks across 9 dimensions, each scored 0 to 4; a weighted composite maps to a grade from AAA to C, then gates can cap or cut it. Captured from accountable.capital/ratings on 8 Dec 2026.</p></div>
+  <div><h3>Yields</h3><p class="sub">30-day average APY from DefiLlama's yield pools for each product's main token; for Huma PST, the 30-day APY from rwa.xyz (26 Nov 2026). Products with no public yield are left out of the basket rather than guessed.</p></div>
+  <div><h3>Benchmark</h3><p class="sub">3-month US Treasury bill, secondary market rate (FRED series DTB3): <span id="mTbill"></span>.</p></div>
+  <div><h3>Disclosure points</h3><p class="sub">The published composite for a full rating (Huma 2.96, Tori 2.78). For an indicative grade, the midpoint of the band at the bottom of its range: B = 1.45, C = 0.60.</p></div>
+  <div><h3>Weights</h3><p class="sub">Score = disclosure points × confidence × √deposits. Confidence is 1 for a full rating and 0.5 for an indicative one. Weights are proportional to score, capped at 20%, with the excess spread across the rest, after setting aside the 10% sleeve.</p></div>
+  <div><h3>Basket yield</h3><p class="sub">Sum of weight × 30-day yield, plus the sleeve at the Treasury-bill rate before any fund fees. Spread is basket yield minus the Treasury-bill rate.</p></div>
+  <div><h3>Effective holdings</h3><p class="sub">1 ÷ the sum of squared weights, counting the sleeve. It reads as "this basket is as spread out as N equal holdings".</p></div>
+  <div><h3>Why √deposits</h3><p class="sub">Bigger products are easier to enter and leave, but weighting by raw size would put most of the money in two names. The square root keeps size as a tilt.</p></div>
+  <div><h3>Limits</h3><p class="sub">A grade rates disclosure, not safety: a well-disclosed product can still fail. Indicative grades are first screenings. Yields are past averages. Deposits for indicative products are dated 23 to 28 Oct 2026.</p></div>
+</div></section>
+<section class="section"><div class="wrap">
+  <h2>Data files</h2>
+  <p class="sub">Everything on this site is computed in the browser from two files, so you can check any figure.</p>
+  <ul>
+    <li><a href="data/protocols.json">data/protocols.json</a>: every dashboard, grade, deposits, yield and source.</li>
+    <li><a href="data/reports.json">data/reports.json</a>: dimension scores and gaps from the two full reports.</li>
+    <li><a href="assets/basket.js">assets/basket.js</a>: the basket rules.</li>
+  </ul>
+  <div class="callout warn"><h3>Not investment advice</h3><p>This is independent research and a design exercise. It does not recommend any product, is not affiliated with Accountable, RockawayX or any issuer, and takes no account of your circumstances.</p></div>
+</div></section>
+
+</main>
+<footer class="foot"><div class="wrap">
+  <span><b>Harsh Raj</b> · Glass Box Yield</span>
+  <span>Ratings: Protocol Transparency Ratings by RockawayX, published on Accountable. Data as of <span data-asof>8 Dec 2026</span>.</span>
+  <a href="https://github.com/harsh-github007/Glass-Box-Yield">Source on GitHub</a>
+</div></footer>
+<script src="assets/vendor/chart.umd.js"></script>
+<script type="module" src="assets/pages/method.js?v=20261208"></script>
+</body>
+</html>

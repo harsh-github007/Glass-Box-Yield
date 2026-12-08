@@ -1,0 +1,20 @@
+{
+  "name": "gb-vault",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "anchor build -- --features short-timelock && anchor test --skip-build"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "^0.31.1",
+    "@solana/spl-token": "^0.4.13"
+  },
+  "devDependencies": {
+    "@types/chai": "^4.3.0",
+    "@types/mocha": "^10.0.0",
+    "chai": "^4.3.4",
+    "mocha": "^10.0.0",
+    "ts-mocha": "^10.0.0",
+    "typescript": "^5.7.3"
+  }
+}

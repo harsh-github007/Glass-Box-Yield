@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reports | Glass Box Yield</title>
+<meta name="description" content="The two full transparency ratings, Huma PST and Tori trUSD, compared dimension by dimension.">
+<meta property="og:title" content="Reports | Glass Box Yield">
+<meta property="og:description" content="The two full transparency ratings, Huma PST and Tori trUSD, compared dimension by dimension.">
+<meta property="og:image" content="https://harsh-github007.github.io/Glass-Box-Yield/assets/og.png">
+<meta name="theme-color" content="#7B1E34">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' fill='white' stroke='%237B1E34' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/site.css?v=20261208">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark">G</span><b>Glass Box Yield</b><span>Harsh Raj · Independent research</span></a>
+    <nav class="nav" aria-label="Pages"><a href="index.html">Overview</a><a href="ratings.html">Ratings</a><a href="reports.html" aria-current="page">Reports</a><a href="instrument.html">The basket</a><a href="proposal.html">Protocol proposal</a><a href="guide.html">Investment guide</a><a href="method.html">Method</a></nav>
+  </div>
+</header>
+<div class="notice"><div class="wrap">Research and education only, not investment advice. Disclosure grades measure what a dashboard shows, not whether a protocol is safe.</div></div>
+<main>
+<section class="page-head"><div class="wrap">
+  <p class="kicker">Full ratings · Captured 4 Dec 2026</p>
+  <h1>What the two full reports say</h1>
+  <p class="deck">Huma PST (grade A) and Tori trUSD (grade BBB) are the only dashboards with a full rating. Both score in the A band; Tori is capped at BBB because one critical item is missing. Here is where each is strong, and what it leaves out.</p>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="grid2" id="reportCards"></div>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <h2>Nine dimensions, side by side</h2>
+  <p class="sub">Each dimension is the average of its checks, scored 0 (absent) to 4 (provable on-chain). The weight is its share of the final score.</p>
+  <div class="legend"><span><i style="background:var(--wine)"></i>Huma PST</span><span><i style="background:var(--steel)"></i>Tori trUSD</span></div>
+  <div class="dims" id="dims"></div>
+  <p class="source">Tori is not scored on credit and counterparty, so its score is the weighted average of eight dimensions.</p>
+</div></section>
+
+<section class="section"><div class="wrap grid2" id="gapLists"></div></section>
+
+<section class="section"><div class="wrap">
+  <div class="callout"><h3>How the basket uses this</h3><p>Both full ratings expire after 7 days, so the basket checks them weekly. Each gap above becomes a warning sign: for Tori, same-day liquidity on the on-chain leg; for Huma, matured notes that roll instead of repaying. If either gets worse, the holding is cut. See the exit rules on <a href="instrument.html#rules">the basket page</a>.</p></div>
+</div></section>
+
+</main>
+<footer class="foot"><div class="wrap">
+  <span><b>Harsh Raj</b> · Glass Box Yield</span>
+  <span>Ratings: Protocol Transparency Ratings by RockawayX, published on Accountable. Data as of <span data-asof>8 Dec 2026</span>.</span>
+  <a href="https://github.com/harsh-github007/Glass-Box-Yield">Source on GitHub</a>
+</div></footer>
+<script src="assets/vendor/chart.umd.js"></script>
+<script type="module" src="assets/pages/reports.js?v=20261208"></script>
+</body>
+</html>

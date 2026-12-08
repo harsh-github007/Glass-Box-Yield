@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The basket | Glass Box Yield</title>
+<meta name="description" content="Term sheet, holdings and rules of the Glass Box Dollar Basket, a rules-based basket of on-chain dollar yield products.">
+<meta property="og:title" content="The basket | Glass Box Yield">
+<meta property="og:description" content="Term sheet, holdings and rules of the Glass Box Dollar Basket, a rules-based basket of on-chain dollar yield products.">
+<meta property="og:image" content="https://harsh-github007.github.io/Glass-Box-Yield/assets/og.png">
+<meta name="theme-color" content="#7B1E34">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' fill='white' stroke='%237B1E34' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/site.css?v=20261208">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="brand-mark">G</span><b>Glass Box Yield</b><span>Harsh Raj · Independent research</span></a>
+    <nav class="nav" aria-label="Pages"><a href="index.html">Overview</a><a href="ratings.html">Ratings</a><a href="reports.html">Reports</a><a href="instrument.html" aria-current="page">The basket</a><a href="proposal.html">Protocol proposal</a><a href="guide.html">Investment guide</a><a href="method.html">Method</a></nav>
+  </div>
+</header>
+<div class="notice"><div class="wrap">Research and education only, not investment advice. Disclosure grades measure what a dashboard shows, not whether a protocol is safe.</div></div>
+<main>
+<section class="page-head"><div class="wrap">
+  <p class="kicker">New instrument · Concept design</p>
+  <h1>The Glass Box Dollar Basket</h1>
+  <p class="deck">One basket of on-chain dollar products, chosen and weighted by how much each one discloses. It is a design you can copy with your own wallet, not a product anyone sells.</p>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <dl class="kpis" id="bKpis"></dl>
+</div></section>
+
+<section class="section"><div class="wrap grid2">
+  <div>
+    <h2>Holdings</h2>
+    <p class="sub" id="holdNote"></p>
+    <div class="table-wrap"><table id="holdTable">
+      <thead><tr><th>Holding</th><th>Grade</th><th class="num">Weight</th><th class="num">30-day yield</th><th class="num">Adds</th><th>Chain</th></tr></thead>
+      <tbody></tbody><tfoot></tfoot></table></div>
+  </div>
+  <div>
+    <p class="exhibit"><b>Exhibit 5:</b> Where the money goes</p>
+    <div class="chart"><canvas id="weightChart"></canvas></div>
+    <p class="source">Weights by holding, including the Treasury-bill sleeve.</p>
+  </div>
+</div></section>
+
+<section class="section" id="rules"><div class="wrap">
+  <h2>Try different rules</h2>
+  <p class="sub">The basket is just these five rules. Change one and the holdings, yield and disclosure update.</p>
+  <div class="controls">
+    <label class="field">Lowest grade allowed<select id="rFloor"><option>A</option><option>BBB</option><option selected>B</option><option>C</option></select></label>
+    <label class="field">Minimum deposits ($M)<input id="rTvl" type="number" min="0" step="5" value="20"></label>
+    <label class="field">Largest holding (%)<input id="rCap" type="number" min="5" max="100" step="5" value="20"></label>
+    <label class="field">Treasury-bill sleeve (%)<input id="rCash" type="number" min="0" max="90" step="5" value="10"></label>
+    <label class="field">Weight on indicative grades (%)<input id="rHair" type="number" min="0" max="100" step="10" value="50"></label>
+    <button class="btn ghost" id="rReset" type="button">Reset</button>
+  </div>
+  <div class="callout" id="ruleNote"><p></p></div>
+</div></section>
+
+<section class="section"><div class="wrap grid2">
+  <div>
+    <h2>Term sheet</h2>
+    <dl class="terms" id="terms"></dl>
+  </div>
+  <div>
+    <h2>When a holding is cut</h2>
+    <p class="sub">Checked every week, when the full ratings refresh.</p>
+    <ol class="steps">
+      <li><div><h3>Downgrade below the floor</h3><p>Sell within one rebalance. A downward triangle (a contradiction found on the dashboard) counts as a downgrade.</p></div></li>
+      <li><div><h3>Rating lapses</h3><p>A full rating not renewed within 7 days of expiry is treated as indicative, so its weight halves.</p></div></li>
+      <li><div><h3>Deposits run</h3><p>If deposits fall more than 30% in a week, sell half and review.</p></div></li>
+      <li><div><h3>Price slips</h3><p>If the token trades more than 1% below its stated value for three days, sell.</p></div></li>
+      <li><div><h3>Yield falls below T-bills</h3><p>If the 30-day yield drops below the Treasury-bill rate, there is no reason to take the risk: sell.</p></div></li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <h2>What could go wrong</h2>
+  <div class="grid3" style="margin-top:14px" id="risks"></div>
+</div></section>
+
+</main>
+<footer class="foot"><div class="wrap">
+  <span><b>Harsh Raj</b> · Glass Box Yield</span>
+  <span>Ratings: Protocol Transparency Ratings by RockawayX, published on Accountable. Data as of <span data-asof>8 Dec 2026</span>.</span>
+  <a href="https://github.com/harsh-github007/Glass-Box-Yield">Source on GitHub</a>
+</div></footer>
+<script src="assets/vendor/chart.umd.js"></script>
+<script type="module" src="assets/pages/instrument.js?v=20261208"></script>
+</body>
+</html>

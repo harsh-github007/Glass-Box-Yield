@@ -1,0 +1,171 @@
+{
+ "dimensions": [
+  [
+   "D1",
+   "Holdings and composition",
+   14,
+   "What backs the token, by asset, counterparty and concentration"
+  ],
+  [
+   "D2",
+   "Valuation",
+   16,
+   "How the reported value is worked out, and whether it can be checked"
+  ],
+  [
+   "D3",
+   "Custody",
+   12,
+   "Who holds the assets, and how provably"
+  ],
+  [
+   "D4",
+   "Source integrity and method",
+   16,
+   "Whether figures come from verifiable sources rather than the issuer's word"
+  ],
+  [
+   "D5",
+   "Liabilities and loss absorption",
+   8,
+   "Obligations and any buffer that takes losses first"
+  ],
+  [
+   "D6",
+   "Liquidity",
+   10,
+   "How fast holdings could be turned into cash for withdrawals"
+  ],
+  [
+   "D7",
+   "Credit and counterparty",
+   6,
+   "Exposure to one borrower or issuer failing"
+  ],
+  [
+   "D8",
+   "Freshness",
+   6,
+   "How current the published data is"
+  ],
+  [
+   "D9",
+   "Controls and operational security",
+   12,
+   "Signers, upgrade keys, halt rules"
+  ]
+ ],
+ "reports": {
+  "huma": {
+   "title": "Huma PST",
+   "captured": "4 Dec 2026, 08:52 UTC",
+   "expires": "11 Dec 2026",
+   "composite": 2.956,
+   "band": "A",
+   "grade": "A",
+   "gate": "No gate binds. Two medium gaps cap the grade at AA, which is above the band, so the cap does not bite.",
+   "alt": "If the Pool A share-held figure were treated as a contradiction, a one-band downgrade would publish BBB.",
+   "dims": {
+    "D1": 2.4,
+    "D2": 3.25,
+    "D3": 3,
+    "D4": 3.38,
+    "D5": 3.75,
+    "D6": 3,
+    "D7": 2,
+    "D8": 3.5,
+    "D9": 2.25
+   },
+   "gaps": [
+    [
+     "mat",
+     "Most borrowers are anonymous",
+     "Arf ($232.52M) and TradeFlow ($111.24M) make up 81.09% of reserves. Their series are named, but the underlying borrowers are not named, counted or described."
+    ],
+    [
+     "mat",
+     "Matured notes roll rather than repay",
+     "31 TradeFlow notes with $170.0M face value have matured since 30 April with no principal repaid on-chain; 24 carry a default flag, though all coupons have been paid."
+    ],
+    [
+     "mat",
+     "No limit on loss when exiting",
+     "Exit horizons run up to 90 days for eNotes and Arf series, but no leg says how far below its stated value it might sell in that time."
+    ],
+    [
+     "mat",
+     "Key confirmations are unsigned",
+     "Arf balances rest on monthly confirmations shared by the issuer through unsigned links; the latest was dated 31 October."
+    ],
+    [
+     "mat",
+     "Money in transit not marked",
+     "About $10.6M of the Pool A row is Huma's own pending withdrawal, held in escrow, and the page does not say so."
+    ],
+    [
+     "med",
+     "No investment mandate",
+     "There is no list of allowed assets or venues and no per-venue limit. In one week $24.7M went into a new Arf series and $15.3M into Jupiter."
+    ],
+    [
+     "med",
+     "No volatility or drawdown data",
+     "No leg publishes a volatility, drawdown or stress series."
+    ]
+   ]
+  },
+  "tori": {
+   "title": "Tori trUSD",
+   "captured": "4 Dec 2026, 08:52 UTC",
+   "expires": "11 Dec 2026",
+   "composite": 2.778,
+   "band": "A",
+   "grade": "BBB",
+   "gate": "The critical-omission ceiling binds: one critical gap caps the grade at BBB, although the score alone sits in the A band.",
+   "alt": "Naming the banks would lift the published grade to A. On a stricter reading of the liquidity labels it would be BB.",
+   "dims": {
+    "D1": 2,
+    "D2": 3,
+    "D3": 2.5,
+    "D4": 3.25,
+    "D5": 3,
+    "D6": 2.67,
+    "D7": null,
+    "D8": 3.25,
+    "D9": 2.75
+   },
+   "gaps": [
+    [
+     "crit",
+     "The banks holding the money are not named",
+     "Custodian banks hold 82.70% of backing and investment banks 9.42%, with no names, count or concentration. An accountant's letter confirms balances by category only."
+    ],
+    [
+     "mat",
+     "On-chain money is lent against Tori's own tokens",
+     "$5.37M, 93.2% of the on-chain leg, is lent on Monad against Tori tokens: 78 times the reserve fund."
+    ],
+    [
+     "mat",
+     "Same-day liquidity is shrinking",
+     "Only 20% of the on-chain leg could be withdrawn on demand, down from 94% on 13 November."
+    ],
+    [
+     "mat",
+     "Derivatives margin with no position shown",
+     "$6.89M (9.42% of reserves) is posted as margin for futures whose size is not disclosed."
+    ],
+    [
+     "med",
+     "Currency hedge not sized",
+     "82.56% of reserves sit in a local-currency money-market book; the hedge is described but not sized."
+    ],
+    [
+     "soft",
+     "Thin first-loss buffer",
+     "The reserve fund is $68,479, 0.09% of supply, with no description of who takes losses next."
+    ]
+   ]
+  }
+ }
+}
