@@ -83,10 +83,23 @@ export function summarise(holdings, cash, tbill) {
 
 /** A fixed-weight model portfolio. `weights` maps protocol id to weight; the rest is cash. */
 export function modelPortfolio(protocols, weights, tbill) {
-  const byId = Object.fromEntries(protocols.map(p => [p.id, p]));
-  const holdings = Object.entries(weights).map(([id, weight]) => ({ ...byId[id], weight }));
-  const cash = 1 - holdings.reduce((s, h) => s + h.weight, 0);
-  return summarise(holdings, cash, tbill);
+  if (!Number.isFinite(tbill)) throw new RangeError('A finite bill yield is required');
+  const byId = new Map(protocols.map(p => [p.id, p]));
+  const holdings = [];
+  for (const [id, weight] of Object.entries(weights)) {
+    if (!Number.isFinite(weight) || weight < 0 || weight > 1) {
+      throw new RangeError('A product weight must be a fraction from 0 to 1');
+    }
+    if (weight === 0) continue;
+    const product = byId.get(id);
+    if (!Number.isFinite(product?.apy30)) throw new RangeError('Missing product or yield for ' + id);
+    holdings.push({ ...product, weight });
+  }
+  const invested = holdings.reduce((s, h) => s + h.weight, 0);
+  if (invested > 1 + 1e-12) throw new RangeError('Total product weight exceeds 100%');
+  // Absorb roundoff at full investment without creating a short bill position.
+  if (invested > 1) for (const h of holdings) h.weight /= invested;
+  return summarise(holdings, Math.max(0, 1 - invested), tbill);
 }
 
 /** Income from an amount over a number of months at an annual yield (monthly compounding). */
@@ -102,8 +115,16 @@ export const singleNameLoss = h => h.weight;
 // One-year illustration. Rates are percentages, recovery and withdrawals are fractions.
 // A failed group stops earning immediately. Its recovery is available only at year end.
 export function stress(basket, {group, recovery, cut, fee, withdrawal}) {
+  if (![recovery, withdrawal].every(x => Number.isFinite(x) && x >= 0 && x <= 1)) {
+    throw new RangeError('Recovery and withdrawal must be fractions from 0 to 1');
+  }
+  if (![cut, fee].every(x => Number.isFinite(x) && x >= 0)) {
+    throw new RangeError('Yield cut and fee must be nonnegative percentage points');
+  }
+  // Fixed allocations can arrive in any order. Select only one product if weights tie.
+  const largest = basket.holdings.find(h => h.weight === basket.largest);
   const exposed = h => group === 'all' || group === 'indicative' && h.status === 'indicative'
-    || group === 'largest' && h === basket.holdings[0] || group === h.id;
+    || group === 'largest' && h === largest || group === h.id;
   const rows = basket.holdings.map(h => {
     const hit = exposed(h);
     const income = hit ? 0 : h.weight * Math.max(0, h.apy30 - cut);
