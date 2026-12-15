@@ -35,9 +35,9 @@ test('capped weights sum to the total and respect the cap', () => {
   near(w[1], 0.14);
 });
 
-test('an unreachable cap falls back to equal weight', () => {
+test('an unreachable cap leaves surplus unallocated', () => {
   const w = B.cappedWeights([5, 1], 1, 0.2);
-  near(w[0], 0.5); near(w[1], 0.5);
+  near(w[0], 0.2); near(w[1], 0.2);
 });
 
 test('the standard basket', () => {
@@ -52,6 +52,34 @@ test('the standard basket', () => {
 
 test('income projection compounds monthly', () => {
   const r = B.projectIncome(1200, 12, 12);
-  near(r.end, 1200 * 1.01 ** 12, 1e-9);
-  near(r.monthly, 12);
+  near(r.end, 1200 * 1.12, 1e-9);
+  near(r.monthly, 1200 * (1.12 ** (1/12) - 1));
+});
+
+const standard = B.buildBasket(P, B.DEFAULT_RULES, data.tbill3m.rate);
+const neutral = {group:'none',recovery:1,cut:0,fee:0,withdrawal:0};
+test('all rule combinations conserve capital and respect the cap',()=>{
+  for(const floor of B.GRADES) for(const cap of [.05,.2,.4,1])
+    for(const cash of [0,.1,.9]) for(const indicativeHaircut of [0,.5,1]){
+      const b=B.buildBasket(P,{...B.DEFAULT_RULES,floor,cap,cash,indicativeHaircut},4.23);
+      near(b.cash+b.holdings.reduce((s,h)=>s+h.weight,0),1);
+      assert.ok(b.largest<=cap+1e-10 && b.cash>=cash);
+      assert.ok(b.holdings.every(h=>h.score>0));
+    }
+});
+test('no eligible product leaves all capital in bills',()=>{
+  const b=B.buildBasket([],B.DEFAULT_RULES,4.23);
+  near(b.cash,1);near(b.yieldPct,4.23);near(b.effectiveN,1);
+});
+test('neutral stress reproduces the basket',()=>{
+  near(B.stress(standard,neutral).net,standard.yieldPct);
+});
+test('recovery and liquidity are separate',()=>{
+  const r=B.stress(standard,{...neutral,group:'largest',recovery:.6,withdrawal:.25});
+  near(r.loss,8);near(r.gap,.15);
+  near(B.stress(standard,{...neutral,group:'largest',recovery:r.threshold}).net,standard.tbill);
+});
+test('full loss leaves only the bill sleeve and deducts the fee once',()=>{
+  const r=B.stress(standard,{...neutral,group:'all',recovery:0,fee:.5});
+  near(r.net,.1*standard.tbill-90-.5);
 });

@@ -2,72 +2,101 @@
 
 [![Tests](https://github.com/harsh-github007/Glass-Box-Yield/actions/workflows/tests.yml/badge.svg)](https://github.com/harsh-github007/Glass-Box-Yield/actions/workflows/tests.yml)
 
-Research on on-chain US-dollar yield products, built on the [Protocol Transparency Ratings](https://www.accountable.capital/ratings) (PTR). The ratings score how much each product's reserve dashboard discloses. This site turns them into three things:
+Glass Box Yield compares reserve disclosures and yields for 37 on-chain dollar products. The study uses the data snapshot from 8 December 2026. The standard basket contains eight products and a 10% allocation to Treasury bills.
 
-1. **A new instrument**, the Glass Box Dollar Basket: a rules-based basket of the better-disclosed products.
-2. **An investment guide** to building the basket yourself and earning its yield.
-3. **A protocol proposal**, the Glass Box Vault: a vault token designed to close every gap the full reports found, with a costed build plan.
+[Published site](https://harsh-github007.github.io/Glass-Box-Yield/) · [Basket model](assets/basket.js) · [Model tests](tests/basket.test.mjs)
 
-**Live site:** https://harsh-github007.github.io/Glass-Box-Yield/
+![Overview of disclosures, product yields and the Treasury benchmark](assets/screenshot.png)
 
-![Overview page with headline figures and the yield-against-disclosure chart](assets/screenshot.png)
+## Local preview
 
-## In one minute
+1. Install Python 3.
+2. Open a terminal in the root directory of the repository.
+3. Use this command to start the local server.
 
-| Question | Answer (data as of 8 Dec 2026) |
-|---|---|
-| How many products are rated? | 37 dashboards: 2 full ratings (Huma A, Tori BBB), 29 indicative, 6 not rated |
-| What does the basket hold? | 8 products graded B or better, with at least $20M deposited and a published yield, plus 10% in Treasury bills |
-| What does it earn? | 9.66% a year (30-day average), 5.4 points over the 3-month Treasury bill (4.23%) |
-| How spread out is it? | No holding above 20%; as spread out as 7 equal holdings |
-| What would the vault cost to build? | Roughly $290K to $900K to launch, by the site's estimates; it needs $20M to $50M in deposits for its fee to cover running costs |
-
-## Pages
-
-| Page | What it shows |
-|---|---|
-| [Overview](index.html) | Headline figures, yield against disclosure for every product, four findings |
-| [Ratings](ratings.html) | All 37 dashboards: grade, score, deposits, 30-day yield, spread over Treasury bills, and whether each is in the basket. Filter and sort |
-| [Reports](reports.html) | The two full ratings compared across nine dimensions, the gate that capped Tori at BBB, and what each dashboard leaves out |
-| [The basket](instrument.html) | Holdings, term sheet, exit rules and risks. Change the five rules and the basket rebalances |
-| [Protocol proposal](proposal.html) | The Glass Box Vault: design, a fix for each gap in the reports, target scores, fees, build cost and roadmap |
-| [Investment guide](guide.html) | Three model portfolios, an income calculator, step-by-step build and a pre-deposit checklist |
-| [Method](method.html) | Sources, formulas and limits |
-
-![The basket page: holdings, weights and yield](assets/screenshot-basket.png)
-
-![The protocol proposal: target score, yield after fees and buffer](assets/screenshot-proposal.png)
-
-![The investment guide: three model portfolios](assets/screenshot-guide.png)
-
-## How the basket is built
-
-All rules are in [`assets/basket.js`](assets/basket.js) and tested in [`tests/basket.test.mjs`](tests/basket.test.mjs).
-
-| Step | Rule |
-|---|---|
-| Who gets in | Grade B or better (indicative ranges use their lower end), deposits of at least $20M, a published 30-day yield |
-| Disclosure points | The published composite for a full rating; the band midpoint for an indicative grade (B = 1.45, C = 0.60) |
-| Score | Disclosure points × confidence (1 for a full rating, 0.5 for indicative) × √deposits |
-| Weights | Proportional to score, capped at 20% each, after setting aside a 10% Treasury-bill sleeve |
-| Yield | Weight × 30-day yield, plus the sleeve at the Treasury-bill rate |
-
-## Data
-
-- [`data/protocols.json`](data/protocols.json): every dashboard with grade, score, deposits, grading date, 30-day yield and the source of each yield.
-- [`data/reports.json`](data/reports.json): the nine dimension scores and the main gaps from the two full reports, summarised.
-
-Sources: Protocol Transparency Ratings and the Huma PST and Tori trUSD reports (accountable.capital, captured 8 Dec 2026); 30-day yields from DefiLlama's yield pools, and for Huma PST from rwa.xyz; the 3-month Treasury bill from FRED (series DTB3). Products with no public yield are left out rather than estimated.
-
-## Running it
-
-```bash
-python -m http.server 8000    # then open http://localhost:8000
-npm test                      # basket rules tests (Node 18+)
+```sh
+python3 -m http.server 8183 --bind 127.0.0.1
 ```
 
-There is no build step: static HTML, CSS and JavaScript, with [Chart.js](https://www.chartjs.org/) committed to `assets/vendor/`.
+4. Open the [local overview](http://127.0.0.1:8183/).
+5. Select **Run a stress test**.
 
-## Disclaimer
+The site uses static HTML, CSS and JavaScript. The repository includes [Chart.js](assets/vendor/chart.umd.js). The dashboard needs no build step or wallet.
 
-Research and education only, not investment advice. A disclosure grade measures what a dashboard shows, not whether a product is safe. This project is not affiliated with Accountable, RockawayX or any issuer. The Glass Box Vault is a design study: nothing has been built, audited or rated, and its target scores are the author's estimates.
+## Example of a product failure
+
+1. Open [Basket](http://127.0.0.1:8183/instrument.html#stress).
+2. Select **No stress** to check the initial annual yield of 9.66%.
+3. Select **Huma** under **Failed exposure**.
+4. Set **Recovery** to 60%.
+5. Set **Immediate withdrawals** to 25%.
+6. Compare the result with the Treasury benchmark.
+7. Select **Export CSV** to get the results for each product.
+
+| Measure | Model result |
+| --- | ---: |
+| Huma weight | 20.00% |
+| Income from the other products and bills | 8.12% |
+| Principal loss | 8.00% |
+| One-year net return | 0.12% |
+| Treasury benchmark | 4.23% |
+| Recovery necessary to match the benchmark | 80.6% |
+| Immediate withdrawal gap | 15.00% |
+
+The failed product earns no income. The model returns the recovered principal at year end. A yield cut applies to the other products. The minimum yield after the cut is zero. The fee applies once to the initial capital.
+
+The withdrawal test uses only the Treasury allocation for immediate payments. The gap is the amount that needs another source of funds. The model does not deduct this amount from the annual return.
+
+![Recovery rate and net return in the failure scenario](assets/screenshot-stress.png)
+
+## Basket rules
+
+The model uses the lower grade of each indicative range. A product needs grade B or higher, deposits of at least $20 million and a published yield.
+
+A full rating uses the published score. An indicative rating uses the midpoint of the grade band. The confidence factor is 1 for a full rating and 0.5 for an indicative rating.
+
+```text
+Score = disclosure points × confidence factor × √deposits
+Effective holdings = 1 / sum of squared weights
+Annual yield = sum of (product weight × product APY) + bill weight × bill rate
+Monthly rate = (1 + annual yield as a decimal) ^ (1/12) − 1
+```
+
+The model reserves at least 10% for Treasury bills. It allocates the rest in proportion to the scores. Each product has a 20% limit. The model allocates excess capital to other eligible products up to their limits. Any remainder stays in bills.
+
+1. Select **A** under **Lowest grade allowed**.
+2. Check the allocation of 20% to Huma and 80% to bills.
+3. Select **Reset** to restore the initial allocation rules.
+
+**Reset** changes the allocation rules. **No stress** removes the failure, fee, yield cut and withdrawal request.
+
+## Site map
+
+| Page | Contents |
+| --- | --- |
+| [Overview](index.html) | Yield and disclosure comparison |
+| [Ratings](ratings.html) | Filter and sort 37 products by disclosed data |
+| [Reports](reports.html) | Nine disclosure dimensions for Huma and Tori |
+| [Basket](instrument.html) | Allocation rules, stress test, holdings and exit criteria |
+| [Vault](proposal.html) | Design assumptions, fees and estimated costs |
+| [Guide](guide.html) | Three example portfolios and an income calculator |
+| [Method](method.html) | Sources, formulas and limits |
+
+## Sources and limits
+
+The [product file](data/protocols.json) contains two full ratings, 29 indicative ratings and six products without a rating. The [report file](data/reports.json) contains the two full assessments. The source is [Protocol Transparency Ratings](https://www.accountable.capital/ratings).
+
+The data use 30-day average annual yields from DefiLlama and rwa.xyz. The model uses the [FRED DTB3 series](https://fred.stlouisfed.org/series/DTB3) as a benchmark. It treats the quoted bill rate as an annual yield approximation. The rates are historical.
+
+A disclosure grade describes the information available to the public. It does not establish solvency. The stress tests use hypothetical events. They do not estimate default probabilities. This independent study has no affiliation with Accountable, RockawayX or the issuers.
+
+The [vault prototype](vault/programs/gb-vault/src/lib.rs) is separate from the website. The [project brief](vault/AUDIT.md) lists it as undeployed and unaudited.
+
+## Verification
+
+1. Install Node.js 18 or a later version.
+2. Open a second terminal in the repository directory.
+3. Use `npm test` to check the website calculations.
+4. Push **Ctrl+C** in the first terminal to stop the server.
+
+The tests cover the snapshot, eligibility, allocation limits, income calculations, recovery and withdrawal gaps. They do not test the vault program.

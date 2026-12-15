@@ -39,7 +39,7 @@ export function score(p, rules = DEFAULT_RULES) {
 export function cappedWeights(scores, total, cap) {
   const n = scores.length;
   if (!n) return [];
-  if (cap * n < total - 1e-12) cap = total / n; // cap cannot be met: fall back to equal weight
+  // Leave any amount above total product capacity in Treasury bills.
   const w = new Array(n).fill(0);
   const fixed = new Array(n).fill(false);
   let left = total;
@@ -65,8 +65,10 @@ export function buildBasket(protocols, rules = DEFAULT_RULES, tbill = 0) {
   const w = cappedWeights(s, 1 - rules.cash, rules.cap);
   const holdings = inBasket
     .map((p, i) => ({ ...p, score: s[i], weight: w[i] }))
+    .filter(h => h.weight > 0)
     .sort((a, b) => b.weight - a.weight);
-  return summarise(holdings, rules.cash, tbill);
+  const unused = 1 - holdings.reduce((sum, h) => sum + h.weight, 0);
+  return summarise(holdings, Math.max(rules.cash, unused), tbill);
 }
 
 /** Portfolio figures for a set of holdings plus a cash sleeve. */
@@ -89,10 +91,29 @@ export function modelPortfolio(protocols, weights, tbill) {
 
 /** Income from an amount over a number of months at an annual yield (monthly compounding). */
 export function projectIncome(amount, yieldPct, months = 12) {
-  const r = yieldPct / 100 / 12;
+  const r = Math.expm1(Math.log1p(yieldPct / 100) / 12);
   const end = amount * (1 + r) ** months;
   return { end, income: end - amount, monthly: amount * r };
 }
 
 /** Loss if one holding went to zero overnight, as a share of the basket. */
 export const singleNameLoss = h => h.weight;
+
+// One-year illustration. Rates are percentages, recovery and withdrawals are fractions.
+// A failed group stops earning immediately. Its recovery is available only at year end.
+export function stress(basket, {group, recovery, cut, fee, withdrawal}) {
+  const exposed = h => group === 'all' || group === 'indicative' && h.status === 'indicative'
+    || group === 'largest' && h === basket.holdings[0] || group === h.id;
+  const rows = basket.holdings.map(h => {
+    const hit = exposed(h);
+    const income = hit ? 0 : h.weight * Math.max(0, h.apy30 - cut);
+    const loss = hit ? 100 * h.weight * (1 - recovery) : 0;
+    return {id:h.id, weight:h.weight, hit, income, loss};
+  });
+  const loss = rows.reduce((s,h)=>s+h.loss,0);
+  const income = rows.reduce((s,h)=>s+h.income,basket.cash*basket.tbill);
+  const affected = rows.reduce((s,h)=>s+(h.hit?h.weight:0),0);
+  const net = income - loss - fee;
+  const threshold = affected ? 1-(income-fee-basket.tbill)/(100*affected) : null;
+  return {rows, affected, income, loss, net, threshold, gap:Math.max(0,withdrawal-basket.cash)};
+}
