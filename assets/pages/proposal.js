@@ -2,7 +2,7 @@ import { $, B, loadData, kpis, pct, pp, esc, chartDefaults, noChart, css } from 
 
 const d = await loadData();
 const R = d.reports;
-const tb = d.tbill3m.rate;
+const tb = B.billAPY(d.tbill3m.rate);
 const basket = B.buildBasket(d.protocols, B.DEFAULT_RULES, tb);
 
 // Design targets for the vault's own dashboard, one per dimension (0-4).

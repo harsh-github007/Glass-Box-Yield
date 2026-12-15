@@ -1,7 +1,7 @@
 import { $, B, loadData, pct, pp, musd, date, chip, esc, chartDefaults, noChart, css } from '../common.js';
 
 const d = await loadData();
-const tb = d.tbill3m.rate;
+const tb = B.billAPY(d.tbill3m.rate);
 const basket = B.buildBasket(d.protocols, B.DEFAULT_RULES, tb);
 const weight = Object.fromEntries(basket.holdings.map(h => [h.id, h.weight]));
 const rows = d.protocols.map(p => ({ ...p, spread: Number.isFinite(p.apy30) ? p.apy30 - tb : null, reason: B.exclusionReason(p) }));
@@ -26,7 +26,7 @@ function render() {
       <td>${date(p.updated)}</td>
       <td>${weight[p.id] ? `<b>Yes, ${pct(100 * weight[p.id], 1)}</b>` : `<span class="ptype">${esc(p.reason)}</span>`}</td>
     </tr>`).join('') || '<tr><td colspan="8">No dashboards match these filters.</td></tr>';
-  $('ratingsNote').textContent = `Showing ${list.length} of ${rows.length}. Deposits are as of each grade's date for graded dashboards and the latest public reserves for the rest. "Over T-bill" is the 30-day yield minus the 3-month Treasury bill (${tb}%). Names link to each dashboard.`;
+  $('ratingsNote').textContent = `Showing ${list.length} of ${rows.length}. Deposits are as of each grade's date for graded dashboards and the latest public reserves for the rest. "Over T-bill" is the 30-day yield minus the 3-month Treasury bill (${tb.toFixed(2)}%). Names link to each dashboard.`;
   document.querySelectorAll('#ratingsTable th[data-k]').forEach(th => {
     th.setAttribute('aria-sort', th.dataset.k === sort.k ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none');
     th.textContent = th.textContent.replace(/ [▲▼]$/, '') + (th.dataset.k === sort.k ? (sort.dir > 0 ? ' ▲' : ' ▼') : '');
@@ -64,6 +64,6 @@ else {
       { type: 'line', data: grades.map(() => tb), borderColor: css('--slate'), borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0 },
     ] },
     options: { scales: { x: { grid: { display: false } }, y: { min: 0, ticks: { callback: v => v + '%' } } },
-      plugins: { tooltip: { callbacks: { label: c => c.datasetIndex ? `T-bill ${tb}%` : pct(c.raw, 2) } } } },
+      plugins: { tooltip: { callbacks: { label: c => c.datasetIndex ? `T-bill ${tb.toFixed(2)}%` : pct(c.raw, 2) } } } },
   });
 }

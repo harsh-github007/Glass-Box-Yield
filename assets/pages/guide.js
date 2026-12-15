@@ -2,7 +2,7 @@ import { $, B, loadData, kpis, pct, pp, money, esc, chartDefaults, noChart, css 
 
 const d = await loadData();
 const P = d.protocols;
-const tb = d.tbill3m.rate;
+const tb = B.billAPY(d.tbill3m.rate);
 const core = B.buildBasket(P, B.DEFAULT_RULES, tb);
 const coreW = Object.fromEntries(core.holdings.map(h => [h.id, h.weight]));
 const scale = (w, k) => Object.fromEntries(Object.entries(w).map(([id, x]) => [id, x * k]));
