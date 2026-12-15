@@ -16,7 +16,24 @@ class ResearchTests(unittest.TestCase):
         cls.points=np.array([a['points'] for a in cls.assets])
 
     def test_cutoff(self):
-        self.assertEqual(self.assets,self.data['assets'])
+        # Only calculated statistics can differ in the last bits across platforms.
+        derived = {'mean30', 'scale', 'drawdown', 'validation', 'pot'}
+        for actual, saved in zip(self.assets, self.data['assets'], strict=True):
+            self.assertEqual(actual.keys(), saved.keys(), actual['id'])
+            for field, value in actual.items():
+                with self.subTest(product=actual['id'], field=field):
+                    expected = saved[field]
+                    if field not in derived:
+                        self.assertEqual(value, expected)
+                        continue
+                    if field == 'pot':
+                        self.assertEqual(value.keys(), expected.keys())
+                        for metric in value:
+                            self.assertAlmostEqual(value[metric], expected[metric],
+                                                   delta=1e-14, msg=metric)
+                    else:
+                        np.testing.assert_allclose(value, expected, rtol=0, atol=1e-14,
+                                                   strict=True, equal_nan=False)
         self.assertEqual(sum(a['count'] for a in self.assets),1908)
         self.assertTrue(all(a.get('end','')<='2026-12-08' for a in self.assets))
 
