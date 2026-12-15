@@ -1,183 +1,246 @@
 # Glass Box Yield
 
-[![Tests](https://github.com/harsh-github007/Glass-Box-Yield/actions/workflows/tests.yml/badge.svg)](https://github.com/harsh-github007/Glass-Box-Yield/actions/workflows/tests.yml)
+**Credit risk and portfolio optimization for on-chain dollar products**
 
-Glass Box Yield compares reserve disclosures and yields for 37 on-chain dollar products. The study uses the data snapshot from 8 December 2026. The standard basket contains eight products and a 10% allocation to Treasury bills.
+[Published site](https://harsh-github007.github.io/Glass-Box-Yield/) · [Run this version](#run-this-version) · [Research paper (PDF)](paper/glass-box.pdf) · [Python model](research/model.py) · [Simulation results](data/scenarios.json)
 
-[Published site](https://harsh-github007.github.io/Glass-Box-Yield/) · [Basket model](assets/basket.js) · [Model tests](tests/basket.test.mjs)
+Glass Box Yield screens 37 on-chain dollar products for reserve disclosure, deposit size and yield. Eight products qualify. The study compares five portfolios across seven one-year scenarios.
 
-![Overview of disclosures, product yields and the Treasury benchmark](assets/screenshot.png)
+The yields come from a historical snapshot. The model uses hypothetical defaults, recoveries and withdrawals.
 
-## Local preview
+## How much risk does the average return hide?
 
-1. Install Python 3.
-2. Open a terminal in the root directory of the repository.
-3. Use this command to start the local server.
+When credit risk factors move together more closely, the simulated mean net return changes from 7.95% to 7.99%. **The average loss in the worst 5% of outcomes increases from 7.62% to 11.97%.**
 
-```sh
-python3 -m http.server 8183 --bind 127.0.0.1
-```
+![Simulated one-year returns for the disclosure basket. At the first percentile, the return falls from −13.11% to −23.21% under higher dependence.](assets/tail-risk.svg)
 
-4. Open the [local overview](http://127.0.0.1:8183/).
-5. Select **Explore portfolio risk**.
+At the fifth percentile, the return improves from −0.60% to +1.31%. At the first percentile, it falls from −13.11% to −23.21%. The fifth percentile alone misses the increase in severe losses.
 
-The site uses static HTML, CSS and JavaScript. The repository includes [Chart.js](assets/vendor/chart.umd.js). The dashboard needs no build step or wallet.
+Each curve shows the lowest 10% of 100,000 simulated returns. Both portfolios hold the same eight products and 10% in Treasury bills. Only the correlation (ρ) between the underlying credit factors changes. The assumed annual default probability stays at 2.51% per product.
 
-## Risk lab
+## Run this version
 
-[Local dashboard](http://127.0.0.1:8183/research.html) · [IEEE-format paper](paper/glass-box.pdf) · [LaTeX source](paper/glass-box.tex) · [Model code](research/model.py)
+The published site can differ from this branch. The local dashboard needs only Python 3 and a browser. The repository includes the data and [Chart.js](assets/vendor/chart.umd.js).
 
-The risk lab tests five allocations under seven sets of assumptions. The experiment uses eight products, 10% in bills and a 0.50% annual fee. Each scenario uses 4,096 paths for optimization and 100,000 separate paths for evaluation.
+1. Open a terminal in the repository root.
+2. Start the local server.
 
-1. Open **Risk lab**.
-2. Select **Reference**.
-3. Select **Disclosure basket**.
-4. Record the mean net return and conditional value at risk (CVaR).
-5. Select **Higher dependence**.
-6. Compare the average loss in the worst 5% of outcomes.
-7. Select **Export results** to get the five allocations and their risk estimates.
+   ```sh
+   python3 -m http.server 8183 --bind 127.0.0.1
+   ```
 
-| Disclosure basket | Mean net return | CVaR at 95% | Principal loss at the 99th percentile |
-| --- | ---: | ---: | ---: |
-| Reference | 7.95% | 7.62% | 18.30% |
-| Higher dependence | 7.99% | 11.97% | 26.31% |
-| Combined shock | −4.71% | 55.78% | 58.50% |
+3. Open the [Risk lab](http://127.0.0.1:8183/research.html).
+4. Select **Disclosure basket** under **Portfolio**.
+5. Change **Scenario** from **Reference** to **Higher dependence**.
+6. Compare **Mean net return** with **Worst 5% mean loss**.
+7. Select **Export results** to save all five portfolios for that scenario.
 
-The **Basket** page tests one failure scenario with editable allocation rules. The **Risk lab** uses fixed rules for comparisons. Changes on the two pages are independent.
+The file `glass-box-scenarios.csv` uses decimal fractions. For example, `0.10` means 10%. After the last test, press **Ctrl+C** in the terminal to stop the server.
 
-![Portfolio comparison and simulated loss estimates](assets/screenshot-lab.png)
+<details>
+<summary>Dashboard preview and page guide</summary>
 
-### Credit and allocation
+![Risk lab with portfolio controls, loss estimates and the return distribution](assets/screenshot-lab.png)
 
-The structural model uses hypothetical asset coverage, volatility and drift. A Student t copula links defaults. The common depeg scenario applies a price shock only to surviving products. Disclosure scores do not determine default probabilities.
+| Local page | Task |
+| --- | --- |
+| [Overview](http://127.0.0.1:8183/) | Compare the basket yield with the Treasury benchmark. |
+| [Ratings](http://127.0.0.1:8183/ratings.html) | Filter the 37 products by grade and other criteria. |
+| [Reports](http://127.0.0.1:8183/reports.html) | Compare Huma and Tori across nine disclosure categories. |
+| [Basket](http://127.0.0.1:8183/instrument.html) | Change the allocation rules or test a failure. |
+| [Risk lab](http://127.0.0.1:8183/research.html) | Compare portfolios and identify the sources of loss. |
+| [Vault](http://127.0.0.1:8183/proposal.html) | Check the proposed fees, costs and capital structure. |
+| [Guide](http://127.0.0.1:8183/guide.html) | Estimate income for three example portfolios. |
+| [Method](http://127.0.0.1:8183/method.html) | Review the data sources, formulas and limitations. |
 
-The network outage test counts each product that lists the selected chain. This gives an upper bound for products on multiple chains. The custodian test uses the products that you select. The links are hypothetical.
+</details>
 
-The optimizer compares disclosure weights, equal weights, minimum variance, maximum excess return per unit of risk and minimum CVaR. If no allocation has positive training excess return, the fourth method maximizes mean return.
+## Compare the portfolios
 
-The minimum-CVaR allocation has a 7.09% tail loss on the reference evaluation paths. Equal weights give 7.01%. The optimizer uses different paths for training. This experiment does not establish a superior trading rule.
+The optimizer uses 4,096 simulated paths per scenario. The model then tests all five portfolios on 100,000 separate paths under the same assumptions. Each portfolio pays an annual fee of 0.50% of initial capital.
 
-### Capital and liquidity
+The table shows the **Reference** scenario. Conditional value at risk (CVaR) at 95% is the mean net loss in the worst 5% of outcomes. **Below bills** gives the share of paths with a return below the 4.41% Treasury benchmark.
 
-1. Open [First-loss capital and liquidity](http://127.0.0.1:8183/research.html#capital).
-2. Set deposits to $5 million.
-3. Select 99% coverage.
-4. Set annual operating costs to $150,000.
-5. Compare the capital target with the proposed 2% buffer.
-6. Change the shortfall cost to check the reserve calculation.
+| Portfolio | Mean net return | Volatility | 95% CVaR | Below bills |
+| --- | ---: | ---: | ---: | ---: |
+| Disclosure basket | 7.95% | 4.24% | 7.62% | 8.59% |
+| Equal weight | 7.89% | 4.06% | 7.01% | 12.32% |
+| Minimum variance | 7.69% | 4.06% | 7.15% | 11.42% |
+| Maximum excess / risk | 9.22% | 4.56% | 7.29% | 9.15% |
+| Minimum CVaR | 8.24% | 4.18% | 7.09% | 9.56% |
 
-The capital target uses principal loss before income. The liquidity target uses withdrawal demand. The cost calculation uses a 2% annual cost for extra reserves. The model keeps these calculations separate.
+**Equal weights gave the lowest CVaR on the evaluation paths.** The minimum-CVaR portfolio had a higher mean return. One test cannot establish which strategy will perform better in practice.
 
-The reference case has an 18.30% principal loss at the 99th percentile. The proposed 2% buffer fails to cover all principal losses on 11.52% of paths. These figures depend on the assumptions. They do not establish a safe capital level.
+<details>
+<summary>Allocation rules and mathematical model</summary>
 
-### Historical checks
+### Portfolio selection
 
-The [daily file](data/history.csv) contains 1,908 observations for seven pools through 8 December 2026. The last column identifies the [DeFiLlama pool](https://api-docs.defillama.com/). Yuzu uses the Plasma pool as a proxy. Huma has no matched history. Its yield model uses the median standard deviation from the other pools.
-
-The monthly check compares the previous 30-day average with an estimate that includes the last quote. Six pools have enough data. The test windows overlap.
-
-The extreme value model uses daily declines in pool deposits. Only Aegis and Yuzu have enough exceedances for the specified fit. Deposit changes cannot identify token price losses. The depeg severity distribution is hypothetical.
-
-The Bayesian calculation starts with a uniform prior. Enter hypothetical checks to examine the uncertainty in disclosure confirmation rates. The analysis does not infer credit risk from these checks.
-
-## Example of a product failure
-
-1. Open [Basket](http://127.0.0.1:8183/instrument.html#stress).
-2. Select **No stress** to check the initial annual yield of 9.68%.
-3. Select **Huma** under **Failed exposure**.
-4. Set **Recovery** to 60%.
-5. Set **Immediate withdrawals** to 25%.
-6. Compare the result with the Treasury benchmark.
-7. Select **Export CSV** to get the results for each product.
-
-| Measure | Model result |
-| --- | ---: |
-| Huma weight | 20.00% |
-| Income from the other products and bills | 8.13% |
-| Principal loss | 8.00% |
-| One-year net return | 0.13% |
-| Treasury benchmark | 4.41% |
-| Recovery necessary to match the benchmark | 81.4% |
-| Immediate withdrawal gap | 15.00% |
-
-The failed product earns no income. The model returns the recovered principal at year end. A yield cut applies to the other products. The minimum yield after the cut is zero. The fee applies once to the initial capital.
-
-The withdrawal test uses only the Treasury allocation for immediate payments. The gap is the amount that needs another source of funds. The model does not deduct this amount from the annual return.
-
-![Recovery rate and net return in the failure scenario](assets/screenshot-stress.png)
-
-## Basket rules
-
-The model uses the lower grade of each indicative range. A product needs grade B or higher, deposits of at least $20 million and a published yield.
-
-A full rating uses the published score. An indicative rating uses the midpoint of the grade band. The confidence factor is 1 for a full rating and 0.5 for an indicative rating.
+The [basket rules](assets/basket.js) require grade B or higher, at least $20 million in deposits and a published yield. Eight of the 37 products qualify. The model uses the lower grade in each indicative range.
 
 ```text
-Score = disclosure points × confidence factor × √deposits
-Effective holdings = 1 / sum of squared weights
-Annual yield = sum of (product weight × product APY) + bill weight × bill rate
-Monthly rate = (1 + annual yield as a decimal) ^ (1/12) − 1
+Allocation score = disclosure points × confidence factor × √deposits
+Gross yield      = sum of (product weight × product yield) + bill weight × bill yield
 ```
 
-The model reserves at least 10% for Treasury bills. It allocates the rest in proportion to the scores. Each product has a 20% limit. The model allocates excess capital to other eligible products up to their limits. Any remainder stays in bills.
+Full ratings use the published score and a confidence factor of 1. Indicative ratings use the grade band midpoint and a factor of 0.5. The model distributes capital in proportion to these scores.
 
-1. Select **A** under **Lowest grade allowed**.
-2. Check the allocation of 20% to Huma and 80% to bills.
-3. Select **Reset** to restore the initial allocation rules.
+The basket keeps at least 10% in bills. Each product has a 20% limit. The model distributes excess capital to eligible products below the limit. Any balance stays in bills.
 
-**Reset** changes the allocation rules. **No stress** removes the failure, fee, yield cut and withdrawal request.
+### Credit and yield
 
-## Site map
-
-| Page | Contents |
+| Component | Reference assumptions |
 | --- | --- |
-| [Overview](index.html) | Yield and disclosure comparison |
-| [Ratings](ratings.html) | Filter and sort 37 products by disclosed data |
-| [Reports](reports.html) | Nine disclosure dimensions for Huma and Tori |
-| [Basket](instrument.html) | Allocation rules, stress test, holdings and exit criteria |
-| [Risk lab](research.html) | Credit scenarios, portfolio optimization, capital and historical checks |
-| [Vault](proposal.html) | Design assumptions, fees and estimated costs |
-| [Guide](guide.html) | Three example portfolios and an income calculator |
-| [Method](method.html) | Sources, formulas and limits |
+| Structural credit model | Assets equal 1.18 times liabilities. Annual asset drift is 2.5%. Annual volatility is 9.5%. |
+| Joint defaults | A Student t copula links credit factors. It uses five degrees of freedom and a correlation of 0.30. |
+| Recovery | A failed product earns no income. The model recovers 60% of its principal. |
+| Loss of the dollar peg | A common price shock can affect surviving products. The annual event probability is 2.5%. |
+| Yield | Monthly deviations follow an AR(1) process with a coefficient of 0.65. Annual yields have a lower limit of zero. |
 
-## Sources and limits
+The [optimizer](research/model.py) assigns 90% to products and 10% to bills. It requires at least 1.75 weighted average disclosure points for the product allocation. It excludes short positions.
 
-The [product file](data/protocols.json) contains two full ratings, 29 indicative ratings and six products without a rating. The [report file](data/reports.json) contains the two full assessments. The source is [Protocol Transparency Ratings](https://www.accountable.capital/ratings).
+The ratio objective divides mean excess return over bills by volatility. If no feasible portfolio has positive mean excess return in training, the model maximizes mean return.
 
-The data use 30-day average annual yields from DefiLlama and rwa.xyz. The model uses the [FRED DTB3 series](https://fred.stlouisfed.org/series/DTB3) as a benchmark. The saved discount quote is 4.23%. The [Treasury discount convention](https://treasurydirect.gov/marketable-securities/understanding-pricing/) gives a 91-day price per dollar of 1 − 0.0423 × 91/360. Reinvestment at the same rate gives an effective annual rate of 4.41%. The rates are historical.
+The CVaR solver adds a linear constraint for the worst 5% of paths at each iteration. An [independent linear program](research/test_model.py) checks the reference solution. The [IEEE-format paper](paper/glass-box.pdf) gives the equations and references.
 
-A disclosure grade describes the information available to the public. It does not establish solvency. The stress tests use hypothetical events. They do not estimate default probabilities. This independent study has no affiliation with Accountable, RockawayX or the issuers.
+</details>
 
-The [vault prototype](vault/programs/gb-vault/src/lib.rs) is separate from the website. The [project brief](vault/AUDIT.md) lists it as undeployed and unaudited.
+## Test the capital buffer
 
-## Verification
+The proposal sets aside 2% of deposits to absorb principal losses. In the reference case, losses exceed that buffer on **11.52% of paths**. At the proposed USD 5 million limit, the buffer is USD 100,000. The simulated principal loss at the 99th percentile is approximately USD 915,197.
 
-1. Install Node.js 18 or a later version.
-2. Open a second terminal in the repository directory.
-3. Use `npm test` to check the website calculations.
-4. Push **Ctrl+C** in the first terminal to stop the server.
+The table uses the disclosure basket. The last two columns show the 99th percentile as a share of initial deposits. Principal loss excludes income. Withdrawal demand measures the cash that depositors request.
 
-The tests cover the snapshot, eligibility, allocation limits, income calculations, recovery and withdrawal gaps. They do not test the vault program.
+| Scenario | Mean net return | 95% CVaR | Principal loss | Withdrawal demand |
+| --- | ---: | ---: | ---: | ---: |
+| Reference | 7.95% | 7.62% | 18.30% | 37.84% |
+| Higher dependence | 7.99% | 11.97% | 26.31% | 38.32% |
+| Reserve impairment | 2.24% | 24.61% | 30.65% | 39.02% |
+| Yield compression | 4.44% | 10.03% | 18.30% | 37.84% |
+| Shared depeg | 6.86% | 12.89% | 23.69% | 43.97% |
+| Withdrawal run | 7.95% | 7.62% | 18.30% | 70.84% |
+| Combined shock | −4.71% | 55.78% | 58.50% | 79.86% |
 
-## Reproduce the risk analysis
+In **Withdrawal run**, the model increases demand for cash. It excludes forced sales and emergency funding costs from portfolio returns. This explains why the return and CVaR stay the same.
 
-The website reads [saved simulation results](data/scenarios.json). The following steps regenerate these results from the archived data.
+<details>
+<summary>Check the capital target, liquidity and operating costs</summary>
 
-1. Install Python 3.12 and Node.js 22.
-2. Open a terminal in the root directory of the repository.
-3. On macOS or Linux, use these commands in sequence.
+1. Open the [capital controls](http://127.0.0.1:8183/research.html#capital).
+2. Select the **Reference** scenario.
+3. Select **Disclosure basket**.
+4. Set **Deposits in USD millions** to `5`.
+5. Select **99%** under **Coverage level**.
+6. Compare the capital target with the proposed buffer.
+
+The model assumes that only bills can fund immediate withdrawals. It assigns an annual cost of 2% to reserves above the initial 10%. With a 10% penalty for a cash shortfall, the lowest simulated cost occurs at 18.98% in bills.
+
+A 0.50% fee on USD 5 million generates USD 25,000 a year. Annual operating costs of USD 150,000 require USD 30 million in deposits at that fee.
+
+The [credit controls](http://127.0.0.1:8183/research.html#credit) test reserve coverage, network outages and shared custodians separately. The outage test counts each listed product in full. This gives an upper bound for products on multiple networks. Custodian links are hypothetical.
+
+These controls and the capital inputs do not change the saved simulation paths.
+
+</details>
+
+## Test a single failure
+
+The **Basket** page calculates weights from your allocation rules. Changes on this page do not change the **Risk lab** results.
+
+1. Open the [basket stress test](http://127.0.0.1:8183/instrument.html#stress).
+2. Select **Reset** to restore the allocation rules.
+3. Select **No stress** to clear the fee, yield cut and withdrawal request.
+4. Select **Huma** under **Failed exposure**.
+5. Set **Recovery** to 60%.
+6. Set **Immediate withdrawals** to 25%.
+7. Select **Export CSV** to save the calculation for each holding.
+
+Huma accounts for 20% of the basket. A 60% recovery gives a principal loss of 8%. The other products and bills earn 8.13% of initial capital. The one-year net return falls from **9.68% to 0.13%**.
+
+The model needs 81.4% recovery to match the Treasury benchmark. The 10% bill allocation leaves a 15% withdrawal gap. The model treats that gap as a cash requirement.
+
+<details>
+<summary>Recovery chart and calculation</summary>
+
+![Huma failure with 60% recovery, zero fees and a 15% withdrawal gap](assets/screenshot-stress.png)
+
+```text
+Principal loss   = 20% × (1 − 60%) = 8.00%
+Net return       = 8.13% − 8.00% − 0.00% = 0.13%
+Withdrawal gap   = max(0, 25% − 10%) = 15.00%
+```
+
+The failed product returns the recovered principal at year end. The calculation assumes no yield cut on the other products.
+
+</details>
+
+## Data and limitations
+
+| Source | Use and limits |
+| --- | --- |
+| [Product snapshot](data/protocols.json) | The 8 December 2026 snapshot contains two full ratings, 29 indicative ratings and six products without ratings. Yield dates vary. |
+| [Disclosure reports](data/reports.json) | [Protocol Transparency Ratings](https://www.accountable.capital/ratings) supplies the grades. A grade measures public disclosure. It cannot establish solvency. |
+| [Daily observations](data/history.csv) | The file contains 1,908 daily observations from seven [DeFiLlama](https://api-docs.defillama.com/) pools. Each row includes the pool identifier. |
+| [Treasury bills](https://fred.stlouisfed.org/series/DTB3) | The saved discount rate for 4 December 2026 is 4.23%. The [Treasury pricing formula](https://treasurydirect.gov/marketable-securities/understanding-pricing/) gives 4.41% annually with constant 91-day reinvestment. |
+
+**Yield forecasts.** The [historical check](http://127.0.0.1:8183/research.html#evidence) tests forecasts of the next 30-day mean annual percentage yield (APY). The baseline uses the previous 30-day mean. A second estimate gives 65% weight to the last quote and 35% to that mean.
+
+The second estimate reduces mean absolute error for all six eligible pools. For Aegis, the error falls from 1.380 to 1.060 percentage points across 536 overlapping windows. These windows do not provide independent tests.
+
+**Credit risk.** The study uses fixed weights within each simulation. It has no historical portfolio backtest. The data lack the default and recovery records necessary for credit calibration. Disclosure grades do not determine default probabilities.
+
+<details>
+<summary>Data gaps and statistical checks</summary>
+
+- Huma has no matching daily series. Its yield quote is from 26 November 2026. Its volatility input is the median yield standard deviation across the seven pools.
+- Yuzu uses the Plasma pool as a proxy. Each available series supplies up to 90 recent daily quotes for the volatility calculation.
+- Only Aegis and Yuzu have enough large daily deposit declines for the generalized Pareto fit. Deposit changes cannot identify a loss of the dollar peg.
+- The Bayesian disclosure check uses a uniform prior and hypothetical observations. It does not change portfolio weights or default probabilities.
+
+</details>
+
+## Reproduce the results
+
+The dashboard reads [saved results](data/scenarios.json). The commands below replace that file and the chart in this README. The experiment uses seed `1729` for training and `20261208` for evaluation. All scenarios use the same two seeds.
+
+1. Install Python 3.12.
+2. Install Node.js 22.
+3. Open a terminal in the repository root.
+4. On macOS or Linux, run these commands in sequence.
+
+   ```sh
+   python3.12 -m venv .venv
+   . .venv/bin/activate
+   python -m pip install -r research/requirements.txt
+   python research/model.py
+   python research/tail_chart.py
+   python -m unittest discover -s research
+   npm test
+   ```
+
+The Python model calls Node.js to apply the same [basket rules](assets/basket.js) as the browser. The [chart script](research/tail_chart.py) checks the plotted returns against the saved results.
+
+The [test workflow](.github/workflows/tests.yml) runs both test suites. The [Python tests](research/test_model.py) check the optimizer, simulated defaults, capital, liquidity and loss contributions. The [JavaScript tests](tests/basket.test.mjs) check eligibility, weights, yields, recovery and withdrawals.
+
+<details>
+<summary>Optional data import and paper build</summary>
+
+The saved CSV contains all the daily data for this study. The [import script](research/import_history.py) replaces that CSV. It requires seven archived DeFiLlama responses. The `POOLS` table gives the product and pool identifiers. Each file name must use the format `gb-PRODUCT.json`, for example, `gb-aegis.json`.
 
 ```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r research/requirements.txt
-python research/model.py
-python -m unittest discover -s research
-npm test
+python research/import_history.py /path/to/archive
 ```
 
-The Python tests compare the reference CVaR solution with an independent linear program. They also check the withdrawal reserve, default frequencies, capital limits and the sum of tail contributions.
+To build the [paper](paper/glass-box.tex) from its LaTeX source, use Tectonic.
 
-The [import script](research/import_history.py) is optional. It accepts a directory of archived chart responses with names of the form `gb-PRODUCT.json`. The `POOLS` table gives the product and pool identifiers. The importer replaces the daily file. The saved CSV is sufficient to reproduce the study.
+```sh
+tectonic paper/glass-box.tex
+```
 
-To compile the paper with Tectonic, use `tectonic paper/glass-box.tex`.
+</details>
+
+## Scope and license
+
+The dashboard displays simulation results. It does not hold funds or execute trades. The [audit brief](vault/AUDIT.md) lists the separate [vault prototype](vault/programs/gb-vault/src/lib.rs) as undeployed and unaudited. The site tests exclude the vault.
+
+This independent study has no affiliation with Accountable, RockawayX or the issuers. The repository includes the [MIT license](LICENSE) and the [Chart.js license](assets/vendor/chart.js-LICENSE.md).
