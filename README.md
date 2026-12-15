@@ -145,6 +145,10 @@ These controls and the capital inputs do not change the saved simulation paths.
 
 ## Test a single failure
 
+In [basket.js](assets/basket.js), enter weights, recovery and withdrawal as fractions. For example, use `0.60` for 60% recovery. Enter the fee and yield cut in percentage points. Use `0.25` for a 25 basis point fee. Fixed product weights must total 100% or less. The balance stays in bills.
+
+The `largest` scenario selects one product with the highest weight. If weights tie, the first product at that weight fails.
+
 The **Basket** page calculates weights from your allocation rules. Changes on this page do not change the **Risk lab** results.
 
 1. Open the [basket stress test](http://127.0.0.1:8183/instrument.html#stress).

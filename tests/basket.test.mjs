@@ -74,6 +74,34 @@ test('no eligible product leaves all capital in bills',()=>{
 test('neutral stress reproduces the basket',()=>{
   near(B.stress(standard,neutral).net,standard.yieldPct);
 });
+test('largest single failure depends on capital at risk, independent of key order',()=>{
+  for(const weights of [{tori:.15,huma:.35},{huma:.35,tori:.15}]){
+    const basket=B.modelPortfolio(P,weights,4);
+    const r=B.stress(basket,{...neutral,group:'largest',recovery:.6});
+    near(basket.cash,.50);
+    near(r.affected,.35);
+    near(r.loss,14);
+    assert.deepEqual(r.rows.filter(h=>h.hit).map(h=>h.id),['huma']);
+    near(r.net,.50*4+.15*P.find(p=>p.id==='tori').apy30-14);
+  }
+});
+test('a largest-name shock selects one tied holding or none in an all-bill portfolio',()=>{
+  const tied=B.modelPortfolio(P,{tori:.4,huma:.4},4);
+  const shock={...neutral,group:'largest',recovery:0};
+  near(B.stress(tied,shock).loss,40);
+  const bills=B.modelPortfolio(P,{tori:0},4);
+  near(B.stress(bills,shock).net,4);
+  assert.equal(B.stress(bills,shock).threshold,null);
+});
+test('fixed portfolios reject unfunded positions, missing yields and ambiguous units',()=>{
+  for(const weights of [{tori:.8,huma:.3},{huma:-.1},{huma:NaN},{unknown:.5}]){
+    assert.throws(()=>B.modelPortfolio(P,weights,4),RangeError);
+  }
+  assert.throws(()=>B.modelPortfolio([{id:'x',apy30:null}],{x:.2},4),RangeError);
+  for(const invalid of [{recovery:60},{withdrawal:25},{fee:-1},{cut:NaN}]){
+    assert.throws(()=>B.stress(standard,{...neutral,...invalid}),RangeError);
+  }
+});
 test('recovery and liquidity are separate',()=>{
   const r=B.stress(standard,{...neutral,group:'largest',recovery:.6,withdrawal:.25});
   near(r.loss,8);near(r.gap,.15);
