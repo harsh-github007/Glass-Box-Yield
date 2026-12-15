@@ -117,3 +117,13 @@ export function stress(basket, {group, recovery, cut, fee, withdrawal}) {
   const threshold = affected ? 1-(income-fee-basket.tbill)/(100*affected) : null;
   return {rows, affected, income, loss, net, threshold, gap:Math.max(0,withdrawal-basket.cash)};
 }
+
+// A 91-day discount quote on a 360-day basis, rolled at the same price for a year.
+export const billAPY = discount => 100*((1-discount/100*91/360)**(-365/91)-1);
+
+// Deterministic common exposures are isolated from the probabilistic simulation.
+export function linkedStress(weights,selected,recovery,buffer=.02){
+  const exposure=weights.reduce((total,w,i)=>total+(selected.includes(i)?w:0),0);
+  const loss=exposure*(1-recovery);
+  return {exposure,loss,uncovered:Math.max(0,loss-buffer)};
+}

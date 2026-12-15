@@ -2,7 +2,7 @@ import {updateStress} from './stress.js';
 import { $, B, loadData, kpis, pct, pp, musd, chip, esc, chartDefaults, noChart, css, series } from '../common.js';
 
 const d = await loadData();
-const tb = d.tbill3m.rate;
+const tb = B.billAPY(d.tbill3m.rate);
 let chart = null;
 const hasChart = chartDefaults();
 if (!hasChart) noChart($('weightChart'));
@@ -36,7 +36,7 @@ function render() {
   const isDefault = JSON.stringify(R) === JSON.stringify(B.DEFAULT_RULES);
 
   kpis($('bKpis'), [
-    ['Yield, 30-day average', pct(b.yieldPct, 2), `${pp(b.spread)} over Treasury bills (${tb}%)`],
+    ['Yield, 30-day average', pct(b.yieldPct, 2), `${pp(b.spread)} over Treasury bills (${tb.toFixed(2)}%)`],
     ['Holdings', H.length, `as spread out as ${b.effectiveN.toFixed(1)} equal holdings`],
     ['Disclosure score', H.length ? `${b.disclosure.toFixed(2)} / 4` : '–', `${pct(100 * b.fullShare, 0)} in fully rated products`],
     ['Largest single loss', pct(100 * b.largest, 0), 'if one holding went to zero'],
@@ -94,7 +94,7 @@ const terms = [
   ['Weighting', 'Disclosure points × confidence × √deposits; indicative grades count at 50%'],
   ['Limits', 'No holding above 20%; 10% in Treasury bills for withdrawals'],
   ['Snapshot yield', `${pct(b0.yieldPct, 2)} (30-day average), ${pp(b0.spread)} over the 3-month Treasury bill`],
-  ['Benchmark', `3-month US Treasury bill, ${tb}% on ${d.tbill3m.date}`],
+  ['Benchmark', `91-day bill roll, ${tb.toFixed(2)}% on ${d.tbill3m.date}`],
   ['Rebalancing', 'Monthly, or within a week when an exit rule triggers'],
   ['Withdrawals', 'Up to 10% from the sleeve at once; beyond that, as fast as the slowest holding allows (up to 90 days for some Huma legs)'],
   ['Fees', 'None assumed. Issuers take their own fees before the yields shown.'],

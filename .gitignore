@@ -5,3 +5,6 @@ vault/.anchor/
 vault/test-ledger/
 *keypair*.json
 *.zip
+
+.venv/
+__pycache__/

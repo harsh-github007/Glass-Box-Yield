@@ -2,7 +2,7 @@ import { $, B, loadData, kpis, pct, pp, musd, chartDefaults, noChart, css, esc }
 
 const d = await loadData();
 const P = d.protocols;
-const tb = d.tbill3m.rate;
+const tb = B.billAPY(d.tbill3m.rate);
 const basket = B.buildBasket(P, B.DEFAULT_RULES, tb);
 const full = P.filter(p => p.status === 'full');
 const ind = P.filter(p => p.status === 'indicative');
@@ -12,7 +12,7 @@ kpis($('kpis'), [
   ['Dashboards tracked', P.length, `${full.length} full ratings, ${ind.length} indicative, ${P.length - full.length - ind.length} not rated`],
   ['Deposits with a full rating', musd(full.reduce((s, p) => s + p.tvl, 0)), `of ${musd(totalTvl)} across all dashboards`],
   ['Basket yield, 30-day', pct(basket.yieldPct, 2), `${pp(basket.spread)} over Treasury bills`],
-  ['3-month Treasury bill', pct(tb, 2), `FRED DTB3, ${d.tbill3m.date}`],
+  ['3-month Treasury bill', pct(tb, 2), `91-day roll from DTB3, ${d.tbill3m.date}`],
 ]);
 
 // Findings, computed from the data so they stay true if the data changes.
@@ -64,7 +64,7 @@ else {
         const r = free(right) ? right : free(left) ? left : null;
         if (r) { placed.push(r); ctx.fillText(text, r.x, r.y + 10); }
       });
-      ctx.fillStyle = css('--slate'); const y = ch.scales.y.getPixelForValue(tb); ctx.fillText(`T-bill ${tb}%`, ch.chartArea.right - 70, y - 6);
+      ctx.fillStyle = css('--slate'); const y = ch.scales.y.getPixelForValue(tb); ctx.fillText(`T-bill ${tb.toFixed(2)}%`, ch.chartArea.right - 70, y - 6);
       ctx.restore();
     } }],
   });

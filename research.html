@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risk lab | Glass Box Yield</title>
+<meta name="description" content="A yield basket built from Protocol Transparency Ratings: which on-chain dollar products disclose enough to hold, and what they pay.">
+<meta property="og:title" content="Risk lab | Glass Box Yield">
+<meta property="og:description" content="A yield basket built from Protocol Transparency Ratings: which on-chain dollar products disclose enough to hold, and what they pay.">
+<meta property="og:image" content="https://harsh-github007.github.io/Glass-Box-Yield/assets/og.png">
+<meta name="theme-color" content="#183145">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' fill='white' stroke='%23007870' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/site.css?v=20261215">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html"><svg width="32" height="34" viewBox="0 0 32 34" fill="none" stroke="#77e2c9" stroke-width="1.7"><path d="M2 9L16 2L30 9V25L16 32L2 25ZM2 9L16 16L30 9M16 16V32M2 17L16 24L30 17M9 6L23 13V29"/></svg><b>Glass Box Yield</b></a>
+    <nav class="nav" aria-label="Pages"><a href="index.html">Overview</a><a href="ratings.html">Ratings</a><a href="reports.html">Reports</a><a href="instrument.html">Basket</a><a href="research.html" aria-current="page">Risk lab</a><a href="proposal.html">Vault</a><a href="guide.html">Guide</a><a href="method.html">Method</a></nav>
+  </div>
+</header>
+<div class="notice"><div class="wrap">Historical snapshot · 8 Dec 2026 &nbsp; / &nbsp; Grades measure disclosure. They do not establish safety.</div></div>
+<main>
+<section class="page-head"><div class="wrap">
+<p class="kicker">Quantitative research · One-year horizon</p>
+<h1>How much yield survives?</h1>
+<p class="deck">Compare five allocations under correlated failures, falling yields and withdrawals. The rates come from a historical snapshot. The credit scenarios are hypothetical.</p>
+<div class="actions"><a class="btn" href="#capital">Size the buffer ↓</a><a href="paper/glass-box.pdf">IEEE-format paper ↗</a></div>
+</div></section>
+<div id="labBar"><div class="wrap toolbar">
+<label>Scenario <select id="scenario" disabled></select></label><label>Portfolio <select id="portfolio" disabled></select></label>
+<button class="btn ghost" id="save" disabled>Export results ↓</button>
+</div></div>
+<section class="section"><div class="wrap">
+<p id="intro" role="status">Loading the simulation…</p>
+<dl id="summary" class="kpis"></dl>
+<div class="lab">
+<article><h2>Return vs. tail loss</h2><p class="source">Select a marker or a portfolio below. Lower tail loss is to the left.</p><div class="chart"><canvas id="frontier" aria-label="Simulated average return and 95 percent expected shortfall"></canvas></div>
+<small>Dashed line · Nine portfolios on the training frontier, evaluated on new paths.</small></article>
+<aside><h3>One-year return percentiles</h3><div id="quantiles"></div><p class="source" id="sampling"></p></aside>
+</div>
+<div id="comparison" class="table-wrap"></div>
+<p id="comparisonNote" class="source"></p>
+<details><summary>Scenario inputs and assumptions</summary><p id="inputs"></p><p>All products share the same hypothetical structural default probability. A disclosure grade never determines a probability of default. A common depeg affects surviving products only. Tests include a 0.50% fee on initial capital.</p><p>The model uses the standard eight products, 10% bills and a 20% product limit. Custom rules from Basket do not change this fixed experiment.</p></details>
+</div></section>
+<section class="section" id="credit"><div class="wrap">
+<h2>Where does the loss come from?</h2>
+<p class="sub">Each contribution is the product’s average weighted loss in the worst 5% of portfolio outcomes. A negative value offsets the loss.</p>
+<div id="attribution" class="table-wrap"></div>
+<p id="reconcile" class="source"></p>
+<details><summary>Test a network outage or a shared custodian failure</summary>
+<p>Use the snapshot chain labels to estimate exposure to a temporary outage. Multi-chain products count in full as an upper bound. An outage blocks access in this example and causes no permanent loss.</p>
+<label>Event <select id="event"><option>Solana outage</option><option>Ethereum outage</option><option>BNB Chain outage</option><option>Shared custodian failure</option></select></label>
+<div id="groupRisk" hidden><p>Choose products that could share a custodian. These links are hypothetical. The model assumes 60% recovery.</p><div id="links"></div></div>
+<p id="eventResult"></p></details>
+<div class="lab"><article><h2>Structural credit sensitivity</h2><p>Change the assumed reserve ratio and volatility to inspect a single representative balance sheet. This separate calculation leaves the simulated portfolios unchanged.</p>
+<div id="structural"></div></article><aside>
+<label>Assets / liabilities <output id="coverageOut"></output><input type="range" id="coverage" min="95" max="150" value="118"></label>
+<label>Annual asset volatility <output id="sigmaOut"></output><input type="range" id="sigma" min="3" max="35" step=".5" value="9.5"></label>
+<label>Principal recovery <output id="returnOut"></output><input type="range" id="recover" value="60"></label>
+</aside></div>
+</div></section>
+<section class="section" id="capital"><div class="wrap">
+<h2>First-loss capital and liquidity</h2><p class="sub">The proposed junior capital covers 2% of initial deposits. Withdrawal demand is a separate cash need. The two amounts have different purposes.</p>
+<div class="lab"><article><h3>Capital as a share of deposits</h3><div id="buffers"></div><p id="shortage"></p></article>
+<aside><label>Deposits in USD millions <input type="number" id="size" min="1" max="1000" value="5"></label>
+<label>Coverage level <select id="confidence"><option>95%</option><option selected>99%</option><option>99.9%</option></select></label>
+<label>Annual operating cost <output id="costOut"></output><input type="range" id="cost" min="100" max="250" value="150" step="10"></label>
+<p id="economics"></p></aside></div>
+<dl id="capitalStats" class="kpis"></dl>
+<div class="toolbar"><h3>Liquidity cost trade-off</h3><label>Shortfall cost per dollar <select id="penalty"><option>5%</option><option selected>10%</option><option>25%</option></select></label></div>
+<p id="optimal"></p><p class="source">Capital quantiles use principal losses before income. The liquidity target assumes that only bills can settle immediately. Changing either reserve would require a new allocation and return calculation.</p>
+</div></section>
+<section class="section" id="evidence"><div class="wrap">
+<h2>What the history supports</h2><p class="sub">Daily DeFiLlama observations end on or before 8 December 2026. Pool deposits and protocol reserves measure different things. Select a product for its APY history.</p>
+<div id="coverageTable" class="table-wrap"></div><p class="source">¹ Standard deviation of the last 90 annual yield quotes or the available sample. Huma uses the median of seven other deviations. The snapshot can differ from the last 30 archived observations.</p>
+<div class="lab"><article><h3 id="seriesTitle">Daily annual yield</h3><div id="trend"></div></article><aside><h3>Extreme deposit declines</h3><p id="extreme"></p><small>Changes in deposits can reflect transfers, withdrawals and prices. They cannot establish a depeg or a default.</small></aside></div>
+<h3>Can the last quote improve a monthly estimate?</h3><p>Each forecast uses the previous 30 days to estimate the next 30-day mean APY. The persistence model adds 65% of the difference between the last quote and the trailing mean. Lower mean absolute error is better.</p>
+<div id="walk" class="table-wrap"></div><p class="source">Errors are in percentage points. Only consecutive 60-day periods qualify. The windows overlap. These tests evaluate quoted yields, not credit losses or realized returns.</p>
+<div class="lab"><article><h2>How reliable is an indicative grade?</h2><p>Suppose independent checks test whether products meet their stated disclosure floor. The prior is uniform. No verified checks are supplied. Enter hypothetical counts to see the posterior change.</p><p id="posterior"></p></article>
+<aside><label>Hypothetical checks<select id="audits"><option>0</option><option>5</option><option>10</option><option>20</option></select></label><label>Checks passed <output id="passesOut"></output><input type="range" min="0" max="0" value="0" id="passes"></label></aside></div>
+<p class="source">The disclosure experiment does not change credit probabilities or basket weights. <a href="data/history.csv">Daily data ↓</a> · <a href="data/scenarios.json">Simulation results ↓</a> · <a href="paper/glass-box.pdf">Research paper ↗</a></p>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap">
+  <span><b>Glass Box Yield</b> · Independent research</span>
+  <span>Ratings: Protocol Transparency Ratings by RockawayX, published on Accountable. Data as of <span data-asof>8 Dec 2026</span>.</span>
+  <a href="https://github.com/harsh-github007/Glass-Box-Yield">Source on GitHub</a>
+</div></footer>
+<script src="assets/vendor/chart.umd.js"></script>
+<script type="module" src="assets/pages/lab.js?v=20261215"></script>
+</body>
+</html>

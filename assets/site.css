@@ -243,3 +243,39 @@ html{scroll-padding-top:105px}
  .nav a{padding:4px 0;font-size:12px}
  html{scroll-padding-top:130px}
 }
+#labBar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:70px;z-index:5}
+#labBar .toolbar{padding-block:12px;margin-bottom:0}
+#labBar label{color:var(--slate);font-size:13px}
+#labBar select{margin-left:6px;max-width:100%}
+#labBar button{margin-left:auto}
+#capital,#credit,#evidence{scroll-margin-top:82px}
+#summary,.table-wrap+details{margin-bottom:20px}
+#comparison,#attribution,#coverageTable{border:1px solid var(--line)}
+#comparison tr.chosen,#coverageTable tr.chosen{background:#def3eb}
+.rowPick,summary{background:none;border:0;color:var(--wine);font:600 14px var(--sans);cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:3px 0}
+summary{margin:16px 0}
+#quantiles div,#structural div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);gap:10px}
+#quantiles b,#structural b,#buffers b{font-variant-numeric:tabular-nums;color:var(--wine)}
+#buffers label{display:flex;justify-content:space-between;margin-top:18px}
+#buffers div{background:var(--wash);margin-top:5px}
+#buffers i{display:block;height:14px;background:var(--wine)}
+#buffers div:nth-of-type(even) i{background:var(--steel)}
+#trend svg{width:100%;display:block}
+#posterior{font-size:18px;color:var(--wine)}
+@media(max-width:900px){#labBar{position:static}#labBar .toolbar{gap:8px}#labBar label{flex:1;min-width:135px}#labBar select{display:block;margin:4px 0;width:100%}#capital,#credit,#evidence{scroll-margin-top:0}}
+#capitalStats{margin-bottom:22px}
+#labBar label{min-width:0}
+#labBar select{max-width:100%}
+#walk{background:white}
+#response text{font-size:11px}
+@media(min-width:901px){body:has(#labBar) .page-head{padding-block:24px}body:has(#labBar) .page-head h1{font-size:46px}}
+@media(max-width:600px){
+ #labBar .toolbar{display:grid;grid-template-columns:1fr 1fr}
+ #labBar label{display:block;grid-column:1/-1}
+ #labBar select{width:100%}
+ #labBar button{grid-column:1/-1;margin:0}
+ .page-head .wrap:after{opacity:.09}
+}
+#links{display:flex;gap:8px;flex-wrap:wrap;margin:14px auto}
+#links label{padding:8px 12px;border:1px solid var(--line);border-radius:5px;background:#fff;cursor:pointer}
+#links input{accent-color:var(--wine)}

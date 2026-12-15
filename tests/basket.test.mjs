@@ -83,3 +83,21 @@ test('full loss leaves only the bill sleeve and deducts the fee once',()=>{
   const r=B.stress(standard,{...neutral,group:'all',recovery:0,fee:.5});
   near(r.net,.1*standard.tbill-90-.5);
 });
+
+test('91-day discount conversion and research weights match the browser',()=>{
+  const research=JSON.parse(fs.readFileSync(new URL('../data/scenarios.json',import.meta.url)));
+  const rate=B.billAPY(data.tbill3m.rate);
+  near(rate,4.406154090844705);
+  near(research.bill*100,rate);
+  const basket=B.buildBasket(P,B.DEFAULT_RULES,rate);
+  near(basket.yieldPct,9.67764796672);
+  for(const [i,h] of basket.holdings.entries()){
+    assert.equal(h.id,research.assets[i].id);
+    near(h.weight,research.cases.Reference.models[0].weights[i]);
+  }
+});
+test('common counterparty exposure counts each position once',()=>{
+  const r=B.linkedStress([.2,.2,.1],[0,1,1],.6);
+  near(r.exposure,.4);near(r.loss,.16);near(r.uncovered,.14);
+  near(B.linkedStress([.2],[],.6).loss,0);
+});

@@ -1,0 +1,119 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb,url}
+\title{Disclosure, Tail Risk and First-Loss Capital in a Basket of On-Chain Dollar Products}
+\author{\IEEEauthorblockN{Glass Box Yield}\IEEEauthorblockA{Independent research, December 2026}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We test a disclosure-weighted basket of eight on-chain products under correlated credit and liquidity shocks. We use 1,908 daily observations from seven pools to characterize quoted yields and deposits. Credit parameters are hypothetical. Across 100,000 evaluation paths, increasing latent correlation from 0.30 to 0.70 increases the mean loss in the worst five percent of outcomes from 7.62\% to 11.97\%. Equal weights slightly outperform an optimized allocation on that metric in the reference case. The results measure sensitivity to assumptions.
+\end{abstract}
+\begin{IEEEkeywords}
+credit risk, expected shortfall, liquidity, portfolio optimization
+\end{IEEEkeywords}
+
+\section{Question and evidence}
+How much principal protection does a disclosure-based allocation provide when several products fail together? The 8 December 2026 snapshot contains 37 dashboards from Protocol Transparency Ratings \cite{ptr}. Two have full grades, 29 have indicative grades and six lack grades. Eight qualify under a B floor, a \$20 million minimum deposit base and a published yield requirement. Indicative grades use their lower endpoints. Huma's yield observation is dated 26 November.
+
+We associate seven products with DeFiLlama yield pools by token, network and project \cite{data}. For Yuzu we use the Plasma pool as a proxy. We retain the last usable observation per UTC day through the cutoff. Histories span 55 to 595 observations. These data lack complete reserve balance sheets, defaults and recoveries. We therefore separate the disclosure scores from the assumed credit probabilities.
+
+The Treasury discount quote $d=0.0423$ comes from the saved DTB3 observation \cite{bill}. With the Treasury pricing convention \cite{price}, rolling a 91-day bill at constant rates gives
+\begin{equation}
+ b=(1-91d/360)^{-365/91}-1=4.4062\%.
+\end{equation}
+The resulting disclosure basket has a gross quoted annual yield of 9.68\%. This calculation assumes reinvestment at unchanged rates.
+
+\section{Joint scenario model}
+\subsection{Credit and common losses}
+For initial asset coverage $a$, constant one-year liabilities and geometric asset dynamics with drift $\mu$ and volatility $\sigma$, the structural default threshold \cite{merton} implies
+\begin{equation}
+ p=\Phi\left((-\log a-\mu+\sigma^2/2)/\sigma\right).
+\end{equation}
+The reference inputs $a=1.18$, $\mu=0.025$ and $\sigma=0.095$ give $p=2.512\%$. Each product has this same assumed probability to isolate allocation and dependence effects.
+
+Let $Z,\epsilon_i$ be independent standard normal variables and $V$ an independent chi-square variable with five degrees of freedom. With Student distribution function $F_5$, the copula \cite{copula} is
+\begin{equation}
+ U_i=F_5\left(\frac{\sqrt{\rho} Z+\sqrt{1-\rho}\epsilon_i}{\sqrt{V/5}}\right),
+ \quad D_i=I_{U_i<p}.
+\end{equation}
+The latent correlation $\rho=0.30$ differs from the correlation of defaults. With recovery $R=0.60$, expected default loss per dollar is $p(1-R)$ before price shocks.
+
+A common depeg occurs if $F_5(Z/\sqrt{V/5})<0.025$. Its severity is $H=\min(1,0.02+X)$ with generalized Pareto shape 0.25 and scale 0.04 for $X$. Otherwise $H=0$. The price shock only affects survivors. Principal loss is $L_i=D_i(1-R)+(1-D_i)H$. Neither APY nor deposit histories identify these shock parameters.
+
+\subsection{Income and allocation}
+Independent stationary Gaussian processes $z_{it}$ have unit variance and monthly persistence 0.65. Monthly annualized quotes are $q_{it}=\max(0,y_i-c+s_i z_{it})$, where $y_i$ is the snapshot yield and $c$ is a cut. The scale $s_i$ is the standard deviation of the last 90 daily quotes or all available quotes if fewer. Huma uses the median of seven deviations. This is an assumed mapping from daily quotes to monthly shocks. Before fees,
+\begin{equation}
+ r_i=(1-D_i)\left[\prod_{t=1}^{12}(1+q_{it})^{1/12}-1\right]-L_i .
+\end{equation}
+
+Disclosure weights are proportional to $g_i c_i\sqrt{T_i}$ before caps, for points $g_i$, confidence $c_i$ and deposits $T_i$. Full ratings use the published composite and unit confidence. Indicative ratings use the band midpoint and half confidence. Excess weight moves to uncapped products. The research universe permits a fixed 10\% bill sleeve. After fees, $r_p=w^\top r+0.1b-0.005$. The constraints are
+\begin{equation}
+ \sum_i w_i=0.9,\quad 0\leq w_i\leq0.2,\quad g^\top w\geq0.9(1.75).
+\end{equation}
+
+\section{Optimization and validation}
+For losses $\ell_j=-r_{p,j}$ and $k=\lceil0.05n\rceil$, we minimize sample conditional value at risk (CVaR) \cite{cvar}:
+\begin{equation}
+ \min_{w,t}\ t+\frac{1}{k}\sum_{j=1}^n(\ell_j-t)_+ .
+\end{equation}
+The worst-$k$ mean is the maximum over subsets of size $k$. We add a linear bound for the current worst subset until the gap is below $10^{-6}$. An independent linear program with one slack variable per path verifies the reference optimum. Nine target returns trace the training frontier. The ratio objective uses mean excess over bills divided by volatility. If all feasible excess means are nonpositive, we report maximum mean instead.
+
+\begin{table}[t]
+\caption{Reference evaluation, annual percentages}
+\centering
+\begin{tabular}{lrrr}
+\hline
+Allocation & Mean net & Std.\ dev. & CVaR 95\%\\ \hline
+Disclosure & 7.95 & 4.24 & 7.62\\
+Equal & 7.89 & 4.06 & 7.01\\
+Minimum variance & 7.69 & 4.06 & 7.15\\
+Maximum excess/risk & 9.22 & 4.56 & 7.29\\
+Minimum CVaR & 8.24 & 4.18 & 7.09\\ \hline
+\end{tabular}
+\end{table}
+
+Each experiment uses 4,096 training paths and 100,000 new draws from the same distribution, with seeds 1729 and 20261208. Allocations share paths within each experiment. The reference mean has a Monte Carlo standard error of 0.013 percentage points. This excludes uncertainty in model parameters.
+
+Table I shows that the fitted CVaR allocation does not dominate equal weights on fresh draws. The difference in evaluation tail loss is about 0.07 percentage points before rounding. A single split cannot establish superiority. Table II shows that stronger dependence shifts tail losses even when mean returns remain similar. The combined shock uses 1.08 coverage, 35\% recovery, 0.70 latent correlation, a four-point yield cut and a 20\% common shock probability.
+
+\begin{table}[t]
+\caption{Disclosure basket under alternative assumptions (\%)}
+\centering
+\begin{tabular}{lrrr}
+\hline
+Scenario & Mean net & CVaR 95\% & Capital 99\%\\ \hline
+Reference & 7.95 & 7.62 & 18.30\\
+Higher dependence & 7.99 & 11.97 & 26.31\\
+Reserve impairment & 2.24 & 24.61 & 30.65\\
+Yield compression & 4.44 & 10.03 & 18.30\\
+Shared depeg & 6.86 & 12.89 & 23.69\\
+Combined shock & $-4.71$ & 55.78 & 58.50\\ \hline
+\end{tabular}
+\end{table}
+
+\section{Principal protection and liquidity}
+Junior capital at level $q$ is the empirical quantile $B_q=Q_q(\sum_i w_i L_i)$. The proposed 2\% buffer is exceeded on 11.52\% of reference paths. The simulated 99th percentile is 18.30\% of deposits before income. These are conditional sensitivities, not regulatory requirements.
+
+Withdrawal demand $W$ combines a 12\% base, independent normal noise with 6\% standard deviation, 15 points during common stress and ten points after any default. We clip the result to $[0,1]$. The run case changes the base to 45\%. For reserve fraction $u$ and shortfall penalty $h$, we minimize
+\begin{equation}
+ C(u)=0.02(u-0.10)+h\,\mathbb{E}[(W-u)_+],\quad u\geq0.10.
+\end{equation}
+The optimum is $\max(0.10,Q_{1-0.02/h}(W))$ for the tested penalties. At $h=0.10$, the reference optimum is 18.98\%. Covering the 99th percentile instead requires 37.84\%. Reserve changes would require a new return analysis. A 0.50\% fee needs \$30 million in deposits to cover \$150,000 annual costs, above the proposed \$5 million launch cap.
+
+\section{Evidence checks and limitations}
+For each contiguous 60-day window, we predict the second 30-day mean APY from the first. Adding 65\% of the gap between the last quote and trailing mean to that mean lowers mean absolute error for all six eligible pools. For Aegis the error falls from 1.380 to 1.060 percentage points over 536 overlapping windows. Overlap and retrospective selection prevent independent predictive validation.
+
+For consecutive pool deposits define decline $x_t=1-T_t/T_{t-1}$. A generalized Pareto fit above the positive 90th percentile requires 30 exceedances \cite{pot}. Only Aegis and Yuzu qualify. Their exploratory 99th percentile declines are 2.12\% and 18.40\%. Transfers, prices and flows all affect balances. We do not use these estimates to calibrate depegs.
+
+A separate disclosure experiment uses a uniform prior and $k$ hypothetical confirmations in $n$ independent checks. The posterior is $\mathrm{Beta}(1+k,1+n-k)$. No observed confirmations are assumed. Custodian exposures, reserve ratios, dated redemptions and token price histories are necessary to replace the central assumptions. Until then, the experiment measures the consequences of chosen shocks.
+
+\begin{thebibliography}{9}
+\bibitem{ptr} Accountable, Protocol Transparency Ratings, snapshot, Dec. 8, 2026. \url{https://www.accountable.capital/ratings}
+\bibitem{data} DeFiLlama, Yield pool histories through Dec. 8, 2026. Pool IDs in \texttt{data/history.csv}. \url{https://api-docs.defillama.com/}
+\bibitem{bill} Federal Reserve Bank of St. Louis, 3-Month Treasury Bill Secondary Market Rate, FRED DTB3. \url{https://fred.stlouisfed.org/series/DTB3}
+\bibitem{price} U.S. Treasury, Understanding Pricing and Interest Rates, TreasuryDirect. \url{https://treasurydirect.gov/marketable-securities/understanding-pricing/}
+\bibitem{merton} R. C. Merton, On the pricing of corporate debt: The risk structure of interest rates, \emph{J. Finance}, vol. 29, pp. 449--470, 1974.
+\bibitem{copula} S. Demarta and A. J. McNeil, The t copula and related copulas, \emph{Int. Stat. Rev.}, vol. 73, pp. 111--129, 2005.
+\bibitem{cvar} R. T. Rockafellar and S. Uryasev, Optimization of conditional value-at-risk, \emph{J. Risk}, vol. 2, no. 3, pp. 21--41, 2000.
+\bibitem{pot} A. C. Davison and R. L. Smith, Models for exceedances over high thresholds, \emph{J. R. Stat. Soc. B}, vol. 52, pp. 393--442, 1990.
+\end{thebibliography}
+\end{document}
